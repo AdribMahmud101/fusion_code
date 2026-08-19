@@ -29,6 +29,7 @@ mod patch;
 mod read;
 pub mod selfdev;
 pub(crate) mod serde_coerce;
+mod repo_map;
 mod session_search;
 pub(crate) mod session_search_index;
 mod side_panel;
@@ -202,6 +203,12 @@ impl Registry {
                 &mut timings,
                 "agentgrep",
                 agentgrep::AgentGrepTool::new,
+            );
+            Self::insert_tool_timed(
+                &mut m,
+                &mut timings,
+                "repo_map",
+                repo_map::RepoMapTool::new,
             );
             Self::insert_tool_timed(
                 &mut m,
