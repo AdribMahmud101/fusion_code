@@ -17,17 +17,22 @@ pub fn create_deepinfra_stream(
 ) -> impl futures::Stream<Item = Result<StreamEvent>> + Send {
     async_stream::try_stream! {
         let mut byte_stream = response.bytes_stream();
-        let mut buffer = String::new();
+        // Keep a raw byte buffer: chunks can split a multi-byte UTF-8
+        // character across boundaries, and decoding each chunk independently
+        // would corrupt it with U+FFFD replacement chars.
+        let mut buffer: Vec<u8> = Vec::new();
         let mut tool_buffers: HashMap<u32, ToolCallBuffer> = HashMap::new();
         let mut in_thinking = false;
 
-        while let Some(chunk_result) = byte_stream.next().await {
+        'stream: while let Some(chunk_result) = byte_stream.next().await {
             let bytes = chunk_result?;
-            let chunk_str = String::from_utf8_lossy(&bytes);
-            buffer.push_str(&chunk_str);
+            buffer.extend_from_slice(&bytes);
 
-            while let Some(pos) = buffer.find('\n') {
-                let line = buffer[..pos].trim_end_matches('\r').to_string();
+            while let Some(pos) = buffer.iter().position(|b| *b == b'\n') {
+                let mut line = String::from_utf8_lossy(&buffer[..pos]).into_owned();
+                if line.ends_with('\r') {
+                    line.pop();
+                }
                 buffer.drain(..pos + 1);
 
                 if let Some(parsed) = parse_sse_line(&line) {
@@ -93,7 +98,10 @@ pub fn create_deepinfra_stream(
                         }
                         Err(done_or_err) => {
                             if done_or_err == "DONE" {
-                                break;
+                                // [DONE] terminates the stream; without this
+                                // break the outer loop would keep reading
+                                // until EOF or hang on a kept-alive connection.
+                                break 'stream;
                             }
                         }
                     }

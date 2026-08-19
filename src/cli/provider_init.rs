@@ -1527,6 +1527,16 @@ async fn init_provider_with_options(
             )
             .ok_or_else(|| anyhow::anyhow!("Grok Build runtime is not registered"))?
         }
+        ProviderChoice::Deepinfra => {
+            disable_subscription_runtime_mode();
+            init_notice("Using DeepInfra as the initial provider (use /model to switch)");
+            clear_initial_model_provider();
+            crate::env::set_var("JCODE_ACTIVE_PROVIDER", "deepinfra");
+            crate::provider::external::instantiate_external_provider(
+                crate::provider::external::DEEPINFRA_RUNTIME,
+            )
+            .ok_or_else(|| anyhow::anyhow!("DeepInfra runtime is not registered"))?
+        }
         ProviderChoice::Openrouter => {
             disable_subscription_runtime_mode();
             ensure_external_api_key_auth_allowed_for_explicit_choice("OPENROUTER_API_KEY")?;
@@ -1570,7 +1580,6 @@ async fn init_provider_with_options(
         | ProviderChoice::Mistral
         | ProviderChoice::Perplexity
         | ProviderChoice::TogetherAi
-        | ProviderChoice::Deepinfra
         | ProviderChoice::Fireworks
         | ProviderChoice::Minimax
         | ProviderChoice::Xai

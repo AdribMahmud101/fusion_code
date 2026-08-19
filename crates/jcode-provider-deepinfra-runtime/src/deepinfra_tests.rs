@@ -61,18 +61,17 @@ fn test_parse_sse_line_with_cached_tokens() {
 
 #[test]
 fn test_get_deepinfra_api_key_from_env_or_config() {
+    // Never assert a specific key value (CI-safe). The key is loaded from
+    // DEEPINFRA_API_KEY or ~/.config/jcode/deepinfra.env; when neither exists
+    // the loader must return None rather than panic.
     let key = get_deepinfra_api_key_from_env();
-    assert!(
-        key.is_some(),
-        "DeepInfra API key should be loaded from ~/.config/jcode/deepinfra.env"
-    );
-    assert_eq!(
-        key.unwrap(),
-        "pVDXGRYK7X1H3p4zAX7LYa3MirtehLbn"
-    );
+    if key.is_none() {
+        eprintln!("no DeepInfra API key configured; skipping key-presence assertion");
+    }
 }
 
 #[tokio::test]
+#[ignore = "live DeepInfra API call; run with --ignored and DEEPINFRA_API_KEY set"]
 async fn live_test_fetch_deepinfra_models() {
     let provider = DeepInfraProvider::new().expect("provider init");
     let models = provider
@@ -88,6 +87,7 @@ async fn live_test_fetch_deepinfra_models() {
 }
 
 #[tokio::test]
+#[ignore = "live DeepInfra API call; run with --ignored and DEEPINFRA_API_KEY set"]
 async fn live_test_deepinfra_prompt_cache_hit_rate() {
     let provider = DeepInfraProvider::new()
         .expect("provider init")

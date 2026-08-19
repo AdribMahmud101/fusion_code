@@ -354,6 +354,9 @@ pub fn open_weight_family_context_limit(model: &str) -> Option<usize> {
     if m.contains("deepseek-v3") {
         return Some(131_072);
     }
+    if m.contains("deepseek-r1") {
+        return Some(128_000);
+    }
 
     // --- Moonshot Kimi family ---
     // Kimi Code serves the flagship under the bare id `k3` (no `kimi` in the

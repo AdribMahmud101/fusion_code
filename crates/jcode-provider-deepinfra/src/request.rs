@@ -20,6 +20,13 @@ pub struct DeepInfraMessage {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct StreamOptions {
+    /// Ask DeepInfra to include token-usage (including cached_tokens) in the
+    /// final SSE chunk. Required for the 90 % cache-hit tracking to be visible.
+    pub include_usage: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DeepInfraChatRequest {
     pub model: String,
     pub messages: Vec<DeepInfraMessage>,
@@ -30,6 +37,8 @@ pub struct DeepInfraChatRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub max_tokens: Option<u32>,
     pub stream: bool,
+    /// Always set so we get cached_tokens back in the final usage chunk.
+    pub stream_options: StreamOptions,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tools: Option<Vec<Value>>,
 }

@@ -5,6 +5,8 @@ use serde::{Deserialize, Serialize};
 use std::sync::{LazyLock, Mutex};
 use std::time::Instant;
 
+type ModelCatalogEntry = (Instant, Vec<DeepInfraModelInfo>);
+
 pub const DEFAULT_DEEPINFRA_API_BASE: &str = "https://api.deepinfra.com/v1/openai";
 pub const DEFAULT_DEEPINFRA_MODEL: &str = "deepseek-ai/DeepSeek-V4-Flash-0731";
 pub const DEFAULT_ENV_FILE: &str = "deepinfra.env";
@@ -135,7 +137,7 @@ impl DeepInfraCostEstimator {
 }
 
 /// In-memory cache for DeepInfra catalog
-static CATALOG_CACHE: LazyLock<Mutex<Option<(Instant, Vec<DeepInfraModelInfo>)>>> =
+static CATALOG_CACHE: LazyLock<Mutex<Option<ModelCatalogEntry>>> =
     LazyLock::new(|| Mutex::new(None));
 
 pub async fn fetch_deepinfra_models(
@@ -146,10 +148,8 @@ pub async fn fetch_deepinfra_models(
     let url = format!("{}/models", base.trim_end_matches('/'));
 
     let mut req = reqwest::Client::new().get(&url);
-    if let Some(key) = api_key {
-        if !key.is_empty() {
-            req = req.header("Authorization", format!("Bearer {key}"));
-        }
+    if let Some(key) = api_key.filter(|k| !k.is_empty()) {
+        req = req.header("Authorization", format!("Bearer {key}"));
     }
 
     let resp = req.send().await?;
@@ -170,12 +170,11 @@ pub async fn fetch_deepinfra_models(
 }
 
 pub fn cached_deepinfra_models() -> Option<Vec<DeepInfraModelInfo>> {
-    if let Ok(cache) = CATALOG_CACHE.lock() {
-        if let Some((inserted, ref models)) = *cache {
-            if inserted.elapsed().as_secs() < 3600 {
-                return Some(models.clone());
-            }
-        }
+    if let Ok(cache) = CATALOG_CACHE.lock()
+        && let Some((inserted, ref models)) = *cache
+        && inserted.elapsed().as_secs() < 3600
+    {
+        return Some(models.clone());
     }
     None
 }

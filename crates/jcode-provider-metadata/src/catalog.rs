@@ -301,7 +301,7 @@ pub const DEEPINFRA_PROFILE: OpenAiCompatibleProfile = OpenAiCompatibleProfile {
     api_key_env: "DEEPINFRA_API_KEY",
     env_file: "deepinfra.env",
     setup_url: "https://deepinfra.com/docs/api-reference",
-    default_model: Some("moonshotai/Kimi-K2-Instruct"),
+    default_model: Some("deepseek-ai/DeepSeek-V4-Flash-0731"),
     requires_api_key: true,
 };
 

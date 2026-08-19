@@ -475,6 +475,9 @@ pub fn openai_compatible_profile_static_models(profile: OpenAiCompatibleProfile)
             push("sonar-deep-research");
         }
         "deepinfra" => {
+            push("deepseek-ai/DeepSeek-V4-Flash-0731");
+            push("deepseek-ai/DeepSeek-V3");
+            push("deepseek-ai/DeepSeek-R1");
             push("moonshotai/Kimi-K2-Instruct");
             push("Qwen/Qwen3-Coder-480B-A35B-Instruct");
             push("Qwen/Qwen3-Coder-480B-A35B-Instruct-Turbo");

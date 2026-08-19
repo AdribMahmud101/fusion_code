@@ -211,6 +211,18 @@ pub fn register_external_provider_runtimes() {
         crate::provider::external::ANTHROPIC_RUNTIME,
         || std::sync::Arc::new(jcode_provider_anthropic_runtime::AnthropicProvider::new()),
     );
+    // DeepInfra: API-key–backed OpenAI-compatible inference.
+    // The provider works without credentials (it will surface an error at
+    // completion time rather than at startup), so we always register it.
+    crate::provider::external::register_external_provider(
+        crate::provider::external::DEEPINFRA_RUNTIME,
+        || {
+            std::sync::Arc::new(
+                jcode_provider_deepinfra_runtime::DeepInfraProvider::new()
+                    .unwrap_or_default(),
+            )
+        },
+    );
     // OpenRouter serves several identities (aggregator, pinned API-key
     // runtime, direct OpenAI-compatible profiles, named config profiles)
     // through one concrete type, so it registers a parameterized factory.
@@ -580,6 +592,7 @@ mod tests {
                 crate::provider::external::ANTIGRAVITY_RUNTIME,
                 "antigravity",
             ),
+            (crate::provider::external::DEEPINFRA_RUNTIME, "deepinfra"),
         ] {
             assert!(
                 crate::provider::external::external_provider_registered(key),

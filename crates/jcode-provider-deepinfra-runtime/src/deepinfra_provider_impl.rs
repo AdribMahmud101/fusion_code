@@ -3,7 +3,8 @@ use async_trait::async_trait;
 use jcode_message_types::{Message, ToolDefinition};
 use jcode_provider_core::{EventStream, Provider};
 use jcode_provider_deepinfra::request::{
-    DEFAULT_DEEPINFRA_MODEL, DeepInfraChatRequest, build_chat_messages, build_tools_payload,
+    DEFAULT_DEEPINFRA_MODEL, DeepInfraChatRequest, StreamOptions, build_chat_messages,
+    build_tools_payload,
 };
 use reqwest::Client;
 
@@ -79,6 +80,9 @@ impl Provider for DeepInfraProvider {
             top_p: self.top_p,
             max_tokens: self.max_tokens.or(Some(4096)),
             stream: true,
+            // Required so the final SSE chunk carries usage.cached_tokens —
+            // without this the 90 % cache-hit tracking is blind.
+            stream_options: StreamOptions { include_usage: true },
             tools: tools_payload,
         };
 
