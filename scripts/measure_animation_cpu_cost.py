@@ -13,7 +13,7 @@ client attributed the burn to `sample_orbit_rings`, `blit_idle`, and full-screen
 `Cell::clone` / `to_vec`.
 
 CPU is therefore the only honest signal here, and it must be measured as an A/B
-against `JCODE_IDLE_ANIMATION=false`, otherwise "0.3 cores" cannot be attributed
+against `FUSION_CODE_IDLE_ANIMATION=false`, otherwise "0.3 cores" cannot be attributed
 to the animation rather than to ordinary client work.
 
 Usage
@@ -63,17 +63,17 @@ def cpu_seconds(pid: int) -> float | None:
 def run_once(binary: str, session: str, animation: bool, window_s: float,
              rows: int, cols: int) -> dict:
     flick.ROWS, flick.COLS = rows, cols
-    runtime = Path(os.environ.get("JCODE_RUNTIME_DIR")
+    runtime = Path(os.environ.get("FUSION_CODE_RUNTIME_DIR")
                    or f"/run/user/{os.getuid()}")
     env = os.environ.copy()
-    env["JCODE_SOCKET"] = env.get("JCODE_SOCKET") or str(runtime / "jcode.sock")
-    env["JCODE_DEBUG_CONTROL"] = "1"
-    env["JCODE_THEME"] = "dark"
+    env["FUSION_CODE_SOCKET"] = env.get("FUSION_CODE_SOCKET") or str(runtime / "fusion_code.sock")
+    env["FUSION_CODE_DEBUG_CONTROL"] = "1"
+    env["FUSION_CODE_THEME"] = "dark"
     if not animation:
-        env["JCODE_IDLE_ANIMATION"] = "false"
+        env["FUSION_CODE_IDLE_ANIMATION"] = "false"
 
-    scratch = Path(os.environ.get("JCODE_SCRATCH_DIR") or tempfile.gettempdir())
-    root = Path(tempfile.mkdtemp(prefix="jcode-animcpu-", dir=str(scratch)))
+    scratch = Path(os.environ.get("FUSION_CODE_SCRATCH_DIR") or tempfile.gettempdir())
+    root = Path(tempfile.mkdtemp(prefix="fusion-code-animcpu-", dir=str(scratch)))
     cmd_path, resp_path = root / "client_cmd", root / "client_resp"
 
     client = None
@@ -138,7 +138,7 @@ def run_once(binary: str, session: str, animation: bool, window_s: float,
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--binary",
-                    default=str(REPO_ROOT / "target" / "selfdev" / "jcode"))
+                    default=str(REPO_ROOT / "target" / "selfdev" / "fusion_code"))
     ap.add_argument("--session", default=None)
     ap.add_argument("--window-s", type=float, default=5.0)
     ap.add_argument("--repeat", type=int, default=2)
@@ -147,9 +147,9 @@ def main() -> int:
     args = ap.parse_args()
 
     binary = str(Path(args.binary).resolve())
-    runtime = Path(os.environ.get("JCODE_RUNTIME_DIR")
+    runtime = Path(os.environ.get("FUSION_CODE_RUNTIME_DIR")
                    or f"/run/user/{os.getuid()}")
-    debug_sock = runtime / "jcode-debug.sock"
+    debug_sock = runtime / "fusion-code-debug.sock"
     session = args.session or recent_session(debug_sock, str(REPO_ROOT))
     if not session:
         session = flick.dbg(debug_sock, f"create_session:{REPO_ROOT}").strip()

@@ -67,20 +67,20 @@ REPORT_VERSION = 2
 
 
 def executable_identity(command: str) -> dict[str, Any]:
-    """Resolve and fingerprint the exact Jcode binary used by this run."""
+    """Resolve and fingerprint the exact Fusion_code binary used by this run."""
     candidate = Path(command).expanduser()
     resolved: Path | None = None
     if candidate.is_absolute() or candidate.parent != Path("."):
         try:
             resolved = candidate.resolve(strict=True)
         except OSError as error:
-            raise BenchmarkError(f"Jcode executable does not exist: {command}: {error}") from error
+            raise BenchmarkError(f"Fusion_code executable does not exist: {command}: {error}") from error
     else:
         found = shutil.which(command)
         if found:
             resolved = Path(found).resolve()
     if resolved is None or not resolved.is_file() or not os.access(resolved, os.X_OK):
-        raise BenchmarkError(f"Jcode executable is not runnable: {command}")
+        raise BenchmarkError(f"Fusion_code executable is not runnable: {command}")
 
     digest = hashlib.sha256()
     with resolved.open("rb") as binary:
@@ -95,7 +95,7 @@ def executable_identity(command: str) -> dict[str, Any]:
             timeout=15,
         )
     except (OSError, subprocess.SubprocessError) as error:
-        raise BenchmarkError(f"Could not identify Jcode executable {resolved}: {error}") from error
+        raise BenchmarkError(f"Could not identify Fusion_code executable {resolved}: {error}") from error
     version = version_result.stdout.strip()
     commit_match = re.search(r"\(([0-9a-f]{7,40})(?=[, )-])", version, re.IGNORECASE)
     return {
@@ -211,9 +211,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--tag", action="append", dest="tags", help="Run only cases carrying this tag. Repeatable.")
     parser.add_argument("--trials", type=int, default=1, help="Independent trials per case (no retry-until-hit).")
     parser.add_argument("--timeout", type=float, default=120.0, help="Seconds allowed per trial.")
-    parser.add_argument("--jcode", default=os.environ.get("JCODE_BIN", "jcode"))
-    parser.add_argument("--model", default=os.environ.get("JCODE_DISCOVERY_BENCHMARK_MODEL", "gpt-5.6-sol"))
-    parser.add_argument("--provider", default=os.environ.get("JCODE_DISCOVERY_BENCHMARK_PROVIDER"))
+    parser.add_argument("--fusion_code", default=os.environ.get("FUSION_CODE_BIN", "fusion_code"))
+    parser.add_argument("--model", default=os.environ.get("FUSION_CODE_DISCOVERY_BENCHMARK_MODEL", "gpt-5.6-sol"))
+    parser.add_argument("--provider", default=os.environ.get("FUSION_CODE_DISCOVERY_BENCHMARK_PROVIDER"))
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--min-recall", type=float, default=0.8, help="Required browse rate on `call` cases.")
     parser.add_argument("--min-precision", type=float, default=0.9, help="Required clean rate on `no-call` controls.")
@@ -400,7 +400,7 @@ def run_trial(args: argparse.Namespace, case: RateCase, trial: int, socket_path:
         "# scratch project\n\nA small project used for one benchmark task.\n", encoding="utf-8"
     )
     command = [
-        args.jcode,
+        args.fusion_code,
         "--socket",
         str(socket_path),
         "--no-selfdev",
@@ -688,15 +688,15 @@ def main() -> int:
         print(f"\n{len(cases)} cases")
         return 0
 
-    executable = executable_identity(args.jcode)
+    executable = executable_identity(args.fusion_code)
     # Pin the resolved binary path so a symlink update during the run cannot
     # make the recorded identity differ from later trials.
-    args.jcode = executable["path"]
+    args.fusion_code = executable["path"]
 
     results: list[dict[str, Any]] = []
-    with tempfile.TemporaryDirectory(prefix="jcode-discovery-rate-") as temp_dir:
+    with tempfile.TemporaryDirectory(prefix="fusion-code-discovery-rate-") as temp_dir:
         root = Path(temp_dir)
-        socket_path = root / "jcode.sock"
+        socket_path = root / "fusion_code.sock"
         server = start_server(args, socket_path)
         try:
             total = len(cases) * args.trials

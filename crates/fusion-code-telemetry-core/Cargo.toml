@@ -1,0 +1,27 @@
+[package]
+name = "fusion-code-telemetry-core"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+name = "fusion_code_telemetry_core"
+path = "src/lib.rs"
+
+[dependencies]
+chrono = { version = "0.4", features = ["serde"] }
+fusion-code-build-meta = { path = "../fusion-code-build-meta" }
+fusion-code-core = { path = "../fusion-code-core" }
+fusion-code-logging = { path = "../fusion-code-logging" }
+fusion-code-provider-core = { path = "../fusion-code-provider-core" }
+fusion-code-selfdev-types = { path = "../fusion-code-selfdev-types" }
+fusion-code-storage = { path = "../fusion-code-storage" }
+fusion-code-usage-types = { path = "../fusion-code-usage-types" }
+reqwest = { version = "0.12", default-features = false, features = ["json", "blocking", "charset", "http2", "system-proxy", "rustls-tls", "rustls-tls-native-roots"] }
+serde_json = "1"
+walkdir = "2"
+tokio = { version = "1", features = ["rt"] }
+uuid = { version = "1", features = ["v4"] }
+
+[dev-dependencies]
+tempfile = "3"

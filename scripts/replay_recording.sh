@@ -1,8 +1,8 @@
 #!/bin/bash
-# Replay a jcode recording as video
+# Replay a fusion_code recording as video
 #
 # This script:
-# 1. Starts a fresh jcode instance in a new terminal
+# 1. Starts a fresh fusion_code instance in a new terminal
 # 2. Records the screen with wf-recorder
 # 3. Replays the recorded keystrokes with proper timing
 # 4. Outputs a video file
@@ -21,7 +21,7 @@ if [ ! -f "$RECORDING_FILE" ]; then
     exit 1
 fi
 
-echo "🎬 jcode Recording Replay"
+echo "🎬 fusion_code Recording Replay"
 echo "   Input:  $RECORDING_FILE"
 echo "   Output: $OUTPUT_FILE"
 echo ""
@@ -133,16 +133,16 @@ wf-recorder -g "0,0 $GEOMETRY" -f "$OUTPUT_FILE" &
 RECORDER_PID=$!
 sleep 1  # Let recorder initialize
 
-# Start jcode in a new kitty window
-echo "🚀 Starting jcode..."
-kitty --title "jcode-replay" -e bash -c "cd $(pwd) && ~/.cargo/bin/jcode; read -p 'Press Enter to close...'" &
+# Start fusion_code in a new kitty window
+echo "🚀 Starting fusion_code..."
+kitty --title "fusion-code-replay" -e bash -c "cd $(pwd) && ~/.cargo/bin/fusion_code; read -p 'Press Enter to close...'" &
 KITTY_PID=$!
-sleep 2  # Wait for jcode to start
+sleep 2  # Wait for fusion_code to start
 
 # Focus the new window
 sleep 0.5
-# Find and focus the jcode-replay window
-WINDOW_ID=$(niri msg windows 2>/dev/null | grep -B5 "jcode-replay" | grep -oP 'Window ID \K\d+' | head -1)
+# Find and focus the fusion-code-replay window
+WINDOW_ID=$(niri msg windows 2>/dev/null | grep -B5 "fusion-code-replay" | grep -oP 'Window ID \K\d+' | head -1)
 if [ -n "$WINDOW_ID" ]; then
     echo "   Focusing window $WINDOW_ID"
     niri msg action focus-window --id "$WINDOW_ID"

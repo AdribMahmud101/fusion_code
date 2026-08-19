@@ -3,7 +3,7 @@
   "date": "2026-07-20",
   "title": "Subscription models, session facts, and faster Windows startup",
   "highlights": [
-    "Jcode subscription routes now include curated Bedrock coding models and appear reliably in model selection and provider diagnostics",
+    "fusion_code subscription routes now include curated Bedrock coding models and appear reliably in model selection and provider diagnostics",
     "Session facts now use available space beside the conversation while remaining grouped and readable",
     "The Windows hotkey listener now prewarms the background server for faster first launches"
   ],

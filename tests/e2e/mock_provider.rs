@@ -4,8 +4,8 @@
 
 use anyhow::Result;
 use async_stream::stream;
-use jcode::message::{Message, StreamEvent, ToolDefinition};
-use jcode::provider::{EventStream, Provider};
+use fusion_code::message::{Message, StreamEvent, ToolDefinition};
+use fusion_code::provider::{EventStream, Provider};
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 

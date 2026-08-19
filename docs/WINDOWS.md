@@ -1,6 +1,6 @@
 # Windows Support
 
-Jcode supports Windows as a first-class platform. The Windows implementation uses native named pipes, Windows process management, PowerShell installation, and platform-specific launch-hotkey integration.
+Fusion_code supports Windows as a first-class platform. The Windows implementation uses native named pipes, Windows process management, PowerShell installation, and platform-specific launch-hotkey integration.
 
 ## Support status
 
@@ -10,7 +10,7 @@ Jcode supports Windows as a first-class platform. The Windows implementation use
 | Windows 11 ARM64 | Release builds and automated install checks |
 | PowerShell installer | Tested on Windows CI |
 | Native IPC and process lifecycle | Covered by targeted and end-to-end Windows tests |
-| `jcode update` | Supported with SHA-256 verification |
+| `fusion_code update` | Supported with SHA-256 verification |
 | Release assets | x64 and ARM64 `.exe` and `.tar.gz` assets |
 | Authenticode signing | Release pipeline ready; requires the one-time Azure configuration below |
 
@@ -21,7 +21,7 @@ PowerShell 5.1 or later is required by the installer. The x64 build is the defau
 Open PowerShell and run:
 
 ```powershell
-irm https://jcode.sh/install.ps1 | iex
+irm https://fusion_code.sh/install.ps1 | iex
 ```
 
 The installer:
@@ -29,24 +29,24 @@ The installer:
 1. Detects x64 or ARM64.
 2. Downloads the matching asset from the official GitHub release.
 3. Verifies it against the release's `SHA256SUMS` file.
-4. Installs immutable, stable, and launcher copies under `%LOCALAPPDATA%\jcode`.
-5. Adds `%LOCALAPPDATA%\jcode\bin` to the user `PATH`.
+4. Installs immutable, stable, and launcher copies under `%LOCALAPPDATA%\fusion_code`.
+5. Adds `%LOCALAPPDATA%\fusion_code\bin` to the user `PATH`.
 
 Alacritty installation and the global launch hotkey are optional and are no longer installed automatically. To request both explicitly:
 
 ```powershell
-$script = [scriptblock]::Create((irm https://jcode.sh/install.ps1))
+$script = [scriptblock]::Create((irm https://fusion_code.sh/install.ps1))
 & $script -ConfigureAlacritty -ConfigureHotkey
 ```
 
-Jcode can also offer these options interactively after launch.
+Fusion_code can also offer these options interactively after launch.
 
 If a release does not contain a matching prebuilt Windows asset, the installer
 fails with an actionable message rather than silently starting a long build.
 To explicitly allow a source build:
 
 ```powershell
-$script = [scriptblock]::Create((irm https://jcode.sh/install.ps1))
+$script = [scriptblock]::Create((irm https://fusion_code.sh/install.ps1))
 & $script -BuildFromSource
 ```
 
@@ -55,25 +55,25 @@ Source builds require Git, Rust, and Visual Studio 2022 Build Tools with the
 
 ### Install paths
 
-- Launcher: `%LOCALAPPDATA%\jcode\bin\jcode.exe`
-- Stable binary: `%LOCALAPPDATA%\jcode\builds\stable\jcode.exe`
-- Versioned binary: `%LOCALAPPDATA%\jcode\builds\versions\<version>\jcode.exe`
-- User data and configuration: `%USERPROFILE%\.jcode`
+- Launcher: `%LOCALAPPDATA%\fusion_code\bin\fusion_code.exe`
+- Stable binary: `%LOCALAPPDATA%\fusion_code\builds\stable\fusion_code.exe`
+- Versioned binary: `%LOCALAPPDATA%\fusion_code\builds\versions\<version>\fusion_code.exe`
+- User data and configuration: `%USERPROFILE%\.fusion_code`
 
 ### Verify an installation
 
 ```powershell
-jcode --version
-Get-Command jcode
-Get-FileHash (Get-Command jcode).Source -Algorithm SHA256
+fusion_code --version
+Get-Command fusion_code
+Get-FileHash (Get-Command fusion_code).Source -Algorithm SHA256
 ```
 
-Compare the hash with `SHA256SUMS` on the matching [GitHub release](https://github.com/1jehuang/jcode/releases/latest).
+Compare the hash with `SHA256SUMS` on the matching [GitHub release](https://github.com/AdribMahmud101/fusion_code/releases/latest).
 
 After Authenticode signing is enabled, this must report `Valid`:
 
 ```powershell
-Get-AuthenticodeSignature (Get-Command jcode).Source | Format-List Status,StatusMessage,SignerCertificate
+Get-AuthenticodeSignature (Get-Command fusion_code).Source | Format-List Status,StatusMessage,SignerCertificate
 ```
 
 ## Microsoft Defender and SmartScreen
@@ -102,7 +102,7 @@ The release workflow supports [Azure Artifact Signing](https://azure.microsoft.c
 This is a one-time owner setup and may require Azure billing and organization or identity verification:
 
 1. Create an Artifact Signing account and a public-trust certificate profile.
-2. Create a Microsoft Entra application or managed identity with a federated credential for `1jehuang/jcode` GitHub Actions.
+2. Create a Microsoft Entra application or managed identity with a federated credential for `AdribMahmud101/fusion_code` GitHub Actions.
 3. Grant it the **Artifact Signing Certificate Profile Signer** role on the certificate profile.
 4. Add these GitHub Actions secrets:
    - `AZURE_CLIENT_ID`
@@ -144,16 +144,16 @@ Windows is covered by:
 
 ## Architecture notes
 
-Unix domain sockets are replaced by Windows named pipes under `crates/jcode-base/src/transport/windows.rs`. Platform-specific filesystem, process, update, and replacement behavior is selected at compile time with `#[cfg(windows)]`, so Windows support does not add runtime branching to Unix builds.
+Unix domain sockets are replaced by Windows named pipes under `crates/fusion-code-base/src/transport/windows.rs`. Platform-specific filesystem, process, update, and replacement behavior is selected at compile time with `#[cfg(windows)]`, so Windows support does not add runtime branching to Unix builds.
 
-Windows launch-hotkey setup is implemented in `crates/jcode-setup-hints/src/windows_setup.rs` and is only installed after explicit user consent.
+Windows launch-hotkey setup is implemented in `crates/fusion-code-setup-hints/src/windows_setup.rs` and is only installed after explicit user consent.
 
 ## Reporting Windows problems
 
 Include the following in a GitHub issue:
 
 - Windows edition, version, and architecture
-- Jcode version from `jcode --version`
+- Fusion_code version from `fusion_code --version`
 - Installation method
 - Terminal and PowerShell version (`$PSVersionTable.PSVersion`)
 - Exact Defender or SmartScreen message
@@ -161,4 +161,4 @@ Include the following in a GitHub issue:
 - SHA-256 from `Get-FileHash`
 - Authenticode status from `Get-AuthenticodeSignature`
 
-Do not upload private configuration, credentials, session transcripts, or `.jcode` authentication files.
+Do not upload private configuration, credentials, session transcripts, or `.fusion_code` authentication files.

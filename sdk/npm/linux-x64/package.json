@@ -1,7 +1,7 @@
 {
-  "name": "@1jehuang/jcode-linux-x64",
+  "name": "@AdribMahmud101/fusion-code-linux-x64",
   "version": "1.2.0",
-  "description": "Jcode runtime binary for linux x64",
+  "description": "Fusion_code runtime binary for linux x64",
   "license": "MIT",
   "os": [
     "linux"
@@ -18,7 +18,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/1jehuang/jcode.git",
+    "url": "git+https://github.com/AdribMahmud101/fusion_code.git",
     "directory": "sdk/npm/linux-x64"
   },
   "publishConfig": {

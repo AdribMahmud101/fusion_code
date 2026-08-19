@@ -1,0 +1,27 @@
+[package]
+name = "fusion-code-repo-map"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+name = "fusion_code_repo_map"
+path = "src/lib.rs"
+
+[dependencies]
+anyhow = "1"
+ast-grep-core = "0.45"
+ast-grep-language = { version = "0.45", default-features = false, features = [
+    "tree-sitter-rust",
+    "tree-sitter-python",
+    "tree-sitter-typescript",
+    "tree-sitter-javascript",
+    "tree-sitter-go",
+    "tree-sitter-java",
+    "tree-sitter-c",
+    "tree-sitter-cpp",
+] }
+globset = "0.4"
+ignore = "0.4"
+
+[dev-dependencies]
+tempfile = "3"

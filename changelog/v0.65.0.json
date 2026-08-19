@@ -21,7 +21,7 @@
     "Custom OpenAI-compatible profile models route to their own profile instead of Copilot",
     "OpenAI tool catalogs no longer break on MCP tools with untyped or unsupported schema properties",
     "Ctrl+D forward-deletes mid-edit instead of quitting",
-    "Copying on X11 uses xclip/xsel so the selection survives after jcode exits",
+    "Copying on X11 uses xclip/xsel so the selection survives after fusion_code exits",
     "One bad value in [display] no longer discards the rest of config.toml",
     "Reasoning text with multi-byte characters no longer crashes the TUI",
     "Cursor provider uses the correct regional agent host instead of hardcoding global",

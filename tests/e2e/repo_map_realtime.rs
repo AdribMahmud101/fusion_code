@@ -3,10 +3,10 @@ use crate::test_support::*;
 // ============================================================================
 // Realtime DeepInfra + repo_map integration test
 //
-// Runs the real jcode binary against the live DeepInfra API using the
+// Runs the real fusion_code binary against the live DeepInfra API using the
 // deepseek-flash default model. Requires:
 //   - DEEPINFRA_API_KEY in the environment
-//   - a built binary (cargo run --release --bin jcode)
+//   - a built binary (cargo run --release --bin fusion_code)
 //
 // Run with: DEEPINFRA_API_KEY=... cargo test --test e2e repo_map_realtime -- --ignored --nocapture
 // ============================================================================
@@ -33,7 +33,7 @@ async fn repo_map_realtime_deepinfra_deepseek_flash() -> Result<()> {
             "run",
             "--release",
             "--bin",
-            "jcode",
+            "fusion_code",
             "--",
             "--provider",
             "deepinfra",

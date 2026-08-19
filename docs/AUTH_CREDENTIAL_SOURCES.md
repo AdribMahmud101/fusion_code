@@ -15,10 +15,10 @@ paths**, surfaced as **two separate login providers**:
 
 | Concept            | Login provider id | Auth kind | Where the credential lives                                  |
 |--------------------|-------------------|-----------|-------------------------------------------------------------|
-| Claude, OAuth/sub  | `claude`          | OAuth     | `~/.jcode/auth.json` → `anthropic_accounts[].access` (`sk-ant-oat...`) |
-| Claude, API key    | `anthropic-api`   | API key   | `ANTHROPIC_API_KEY` env **or** `~/.config/jcode/anthropic.env`         |
-| OpenAI, OAuth      | `openai`          | OAuth     | `~/.jcode/openai-auth.json` (Codex/ChatGPT login)            |
-| OpenAI, API key    | `openai-api`      | API key   | `OPENAI_API_KEY` env **or** `~/.config/jcode/openai.env`     |
+| Claude, OAuth/sub  | `claude`          | OAuth     | `~/.fusion_code/auth.json` → `anthropic_accounts[].access` (`sk-ant-oat...`) |
+| Claude, API key    | `anthropic-api`   | API key   | `ANTHROPIC_API_KEY` env **or** `~/.config/fusion_code/anthropic.env`         |
+| OpenAI, OAuth      | `openai`          | OAuth     | `~/.fusion_code/openai-auth.json` (Codex/ChatGPT login)            |
+| OpenAI, API key    | `openai-api`      | API key   | `OPENAI_API_KEY` env **or** `~/.config/fusion_code/openai.env`     |
 
 Key facts that trip people up:
 
@@ -26,10 +26,10 @@ Key facts that trip people up:
   (and refresh tokens `sk-ant-ort01-...`). A direct API key is `sk-ant-api03-...`.
   Grepping for `sk-ant-api` will miss an OAuth-only setup, and vice versa.
 - The **API key is usually in the app config dir, not an env var.** The canonical
-  store is `~/.config/jcode/anthropic.env` (XDG `$XDG_CONFIG_HOME/jcode/anthropic.env`),
-  written by `jcode login --provider anthropic-api`. `printenv ANTHROPIC_API_KEY`
+  store is `~/.config/fusion_code/anthropic.env` (XDG `$XDG_CONFIG_HOME/fusion_code/anthropic.env`),
+  written by `fusion_code login --provider anthropic-api`. `printenv ANTHROPIC_API_KEY`
   returning nothing does **not** mean there is no key.
-- `~/.jcode/auth.json` holds **only OAuth accounts**, never the API key.
+- `~/.fusion_code/auth.json` holds **only OAuth accounts**, never the API key.
 - `claude` and `anthropic-api` are **different providers** with different
   availability. Having a Claude subscription login (OAuth) does **not** make
   `anthropic-api` usable, and vice versa.
@@ -38,20 +38,20 @@ Key facts that trip people up:
 
 ```sh
 # The honest, normalized answer for every provider:
-jcode auth status --json
+fusion_code auth status --json
 ```
 
 Each provider entry reports `status`, `auth_kind` ("OAuth" vs "API key"),
-`credential_source` (env var / app config file / jcode-managed file), and the
+`credential_source` (env var / app config file / fusion-code-managed file), and the
 exact `method`. This is the canonical surface; prefer it over grepping files.
 
 Programmatically, the single source of truth is
 `AuthStatus::assessment_for_provider(descriptor)` in
-`crates/jcode-base/src/auth/mod.rs`, which returns a `ProviderAuthAssessment`.
+`crates/fusion-code-base/src/auth/mod.rs`, which returns a `ProviderAuthAssessment`.
 
 ## Selecting a default via config
 
-`~/.jcode/config.toml`:
+`~/.fusion_code/config.toml`:
 
 ```toml
 [provider]
@@ -64,45 +64,45 @@ anthropic_reasoning_effort = "xhigh"
 - `default_provider = "claude"` uses the OAuth/subscription credential.
 - `default_provider = "anthropic-api"` uses the direct API key. In this mode the
   runtime **does not** fall back to OAuth: if no API key is configured the request
-  fails. Make sure `~/.config/jcode/anthropic.env` (or `ANTHROPIC_API_KEY`) exists.
+  fails. Make sure `~/.config/fusion_code/anthropic.env` (or `ANTHROPIC_API_KEY`) exists.
 
 The full alias/vocabulary mapping (runtime env, route stable-id, CLI `--provider`,
 model prefix) is centralized in
-`crates/jcode-provider-core/src/auth_mode.rs` (`AuthRoute`). Do not re-parse these
+`crates/fusion-code-provider-core/src/auth_mode.rs` (`AuthRoute`). Do not re-parse these
 strings by hand; go through `AuthRoute`.
 
 ## Why "expired" was misleading: validation cache is not live state
 
-`~/.jcode/auth-validation.json` caches the result of the **last** runtime
+`~/.fusion_code/auth-validation.json` caches the result of the **last** runtime
 auth-test per provider. It is a historical record, not the current credential
 state. An OAuth token that has since auto-refreshed can still show a days-old
 "validation failed / expired" entry here.
 
 To avoid presenting stale records as current fact, `format_record_label`
-(`crates/jcode-base/src/auth/validation.rs`) flags any record older than
+(`crates/fusion-code-base/src/auth/validation.rs`) flags any record older than
 `doctor::VALIDATION_STALE_AFTER_MS` (7 days) as `stale, ... re-validate`. Treat a
 stale record as "unknown, re-check", never as ground truth. Re-validate with:
 
 ```sh
-jcode auth-test --provider <id>
+fusion_code auth-test --provider <id>
 ```
 
 ## Quick decision tree for "is provider X authenticated?"
 
-1. Run `jcode auth status --json` and read the entry for the **specific** login
+1. Run `fusion_code auth status --json` and read the entry for the **specific** login
    provider id (`claude` vs `anthropic-api` are different!).
-2. If you must inspect files: OAuth → `~/.jcode/auth.json` (and external imports);
-   API key → `ANTHROPIC_API_KEY` env or `~/.config/jcode/<provider>.env`.
+2. If you must inspect files: OAuth → `~/.fusion_code/auth.json` (and external imports);
+   API key → `ANTHROPIC_API_KEY` env or `~/.config/fusion_code/<provider>.env`.
 3. Ignore `auth-validation.json` verdicts older than 7 days (shown as `stale`);
-   re-run `jcode auth-test` instead.
+   re-run `fusion_code auth-test` instead.
 
 ## Importing credentials from other agent tools
 
-On a fresh install jcode can **reuse logins left behind by other coding
-agents**, both OAuth tokens and API keys. Detection is consent-gated: jcode
+On a fresh install fusion_code can **reuse logins left behind by other coding
+agents**, both OAuth tokens and API keys. Detection is consent-gated: fusion_code
 lists the sources it found and only reads them after you approve each one
-(`crates/jcode-base/src/auth/external.rs`, `unconsented_sources` /
-`trust_external_auth_source`). Nothing is copied into jcode's own stores; the
+(`crates/fusion-code-base/src/auth/external.rs`, `unconsented_sources` /
+`trust_external_auth_source`). Nothing is copied into fusion_code's own stores; the
 external file is read in place.
 
 Shared `auth.json`-style sources (`ExternalAuthSource`):

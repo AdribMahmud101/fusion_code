@@ -1,0 +1,17 @@
+[package]
+name = "fusion-code-tool-core"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+name = "fusion_code_tool_core"
+path = "src/lib.rs"
+
+[dependencies]
+anyhow = "1"
+async-trait = "0.1"
+fusion-code-agent-runtime = { path = "../fusion-code-agent-runtime" }
+fusion-code-message-types = { path = "../fusion-code-message-types" }
+fusion-code-tool-types = { path = "../fusion-code-tool-types" }
+serde_json = "1"
+tokio = { version = "1", features = ["sync"] }

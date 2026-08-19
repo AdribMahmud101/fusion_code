@@ -1,0 +1,17 @@
+[package]
+name = "fusion-code-provider-openrouter"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+fusion-code-schema-dialect = { path = "../fusion-code-schema-dialect" }
+dirs = "5"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+anyhow = "1"
+bytes = "1"
+futures = "0.3"
+fusion-code-core = { path = "../fusion-code-core" }
+fusion-code-logging = { path = "../fusion-code-logging" }
+fusion-code-message-types = { path = "../fusion-code-message-types" }
+reqwest = { version = "0.12", default-features = false, features = ["stream"] }

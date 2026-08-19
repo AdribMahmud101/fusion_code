@@ -9,7 +9,7 @@ auth/transport layer changes.
 
 | Backend | Auth | Pros | Cons |
 |---|---|---|---|
-| `direct` (default) | Local Google OAuth tokens (`jcode login google`) | No third party in the loop | Unverified-app warning; 7-day refresh-token expiry in Google "Testing" mode |
+| `direct` (default) | Local Google OAuth tokens (`fusion_code login google`) | No third party in the loop | Unverified-app warning; 7-day refresh-token expiry in Google "Testing" mode |
 | `composio` | Composio-managed OAuth (Google-verified app) | No unverified-app warning, no 7-day expiry, no per-user Google Cloud project | Composio brokers Gmail token custody; external dependency/cost |
 
 Both backends call the *same* Gmail REST endpoints
@@ -24,10 +24,10 @@ is reused.
 
 The backend is resolved from environment at `GmailClient::new()`:
 
-- `JCODE_GMAIL_BACKEND=direct` (or unset) -> direct Google backend.
-- `JCODE_GMAIL_BACKEND=composio` -> Composio backend (requires `COMPOSIO_API_KEY`).
+- `FUSION_CODE_GMAIL_BACKEND=direct` (or unset) -> direct Google backend.
+- `FUSION_CODE_GMAIL_BACKEND=composio` -> Composio backend (requires `COMPOSIO_API_KEY`).
 
-If `composio` is requested but `COMPOSIO_API_KEY` is missing, jcode warns and
+If `composio` is requested but `COMPOSIO_API_KEY` is missing, fusion_code warns and
 falls back to `direct`.
 
 ### Composio environment variables
@@ -45,14 +45,14 @@ falls back to `direct`.
 Once `COMPOSIO_API_KEY` and `COMPOSIO_GMAIL_AUTH_CONFIG_ID` are set, the user
 (or the agent) runs the gmail tool with `action: "connect"`:
 
-1. jcode calls Composio's `POST /connected_accounts/link` (hosted "Connect
+1. fusion_code calls Composio's `POST /connected_accounts/link` (hosted "Connect
    Link" flow) to start an OAuth session.
 2. The returned `redirect_url` is opened in the system browser (printed to
    stderr as a fallback, e.g. over SSH).
 3. The user approves Gmail access on Google's consent screen. Because Composio
    owns a Google-verified app, there is no "unverified app" warning.
-4. jcode polls `GET /connected_accounts/{id}` until the connection is `ACTIVE`,
-   then persists it to `~/.jcode/composio_gmail.json`.
+4. fusion_code polls `GET /connected_accounts/{id}` until the connection is `ACTIVE`,
+   then persists it to `~/.fusion_code/composio_gmail.json`.
 
 Future sessions load the persisted `connected_account_id`, so the connect step
 is a one-time action per account. Tool calls before a connection exists return
@@ -69,7 +69,7 @@ a hint telling the agent to run `action: "connect"` first.
    Note the resulting `connected_account_id` if you want to pin it.
 3. Export the variables:
    ```bash
-   export JCODE_GMAIL_BACKEND=composio
+   export FUSION_CODE_GMAIL_BACKEND=composio
    export COMPOSIO_API_KEY="ck_..."
    # optional:
    export COMPOSIO_GMAIL_CONNECTED_ACCOUNT_ID="ca_..."
@@ -83,7 +83,7 @@ a hint telling the agent to run `action: "connect"` first.
 
 ## Access tiers
 
-- `direct`: honors the access tier chosen at `jcode login google`
+- `direct`: honors the access tier chosen at `fusion_code login google`
   (Read & Draft Only logins cannot send/trash, enforced at the OAuth scope level).
 - `composio`: connections request full Gmail scopes, so send/trash are
   available. The tool still requires explicit `confirmed: true` for send,

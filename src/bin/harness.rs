@@ -1,15 +1,15 @@
 use anyhow::Result;
 use clap::Parser;
-use jcode::id::new_id;
-use jcode::message::{Message, ToolDefinition};
-use jcode::provider::{EventStream, Provider};
-use jcode::tool::{Registry, ToolContext, ToolExecutionMode};
+use fusion_code::id::new_id;
+use fusion_code::message::{Message, ToolDefinition};
+use fusion_code::provider::{EventStream, Provider};
+use fusion_code::tool::{Registry, ToolContext, ToolExecutionMode};
 use serde_json::json;
 use std::path::PathBuf;
 use std::sync::Arc;
 
 #[derive(Parser)]
-#[command(name = "jcode-harness")]
+#[command(name = "fusion-code-harness")]
 #[command(about = "Run a deterministic tool harness smoke test")]
 struct Args {
     /// Use an explicit working directory (defaults to a temp folder).
@@ -196,6 +196,6 @@ async fn main() -> Result<()> {
 
 fn create_temp_workspace() -> Result<PathBuf> {
     let mut path = std::env::temp_dir();
-    path.push(format!("jcode-harness-{}", new_id("run")));
+    path.push(format!("fusion-code-harness-{}", new_id("run")));
     Ok(path)
 }

@@ -1,0 +1,5 @@
+## Product Focus
+
+This self-dev session was launched from the fusion-code-desktop2 (greenfield desktop) context. By default, assume the user is asking about desktop2 unless they explicitly mention the TUI/CLI. Prefer desktop2 targets and commands (`selfdev build target=desktop2`, package `fusion-code-desktop2`, binary `fusion-code-desktop2`, launcher `~/.local/bin/fusion-code-desktop2`) for builds, reloads, tests, and UI debugging.
+
+Desktop2 is a greenfield rewrite: it talks to the fusion_code runtime through the harness API bridge (`fusion-code-harness-api`, `fusion-code-harness-api-bridge`) instead of the legacy desktop socket path.

@@ -1,6 +1,6 @@
 //! Native macOS turn-notification broker.
 //!
-//! This module is entered only by the generated `Jcode Notifications.app`
+//! This module is entered only by the generated `Fusion_code Notifications.app`
 //! bundle. It owns Notification Center identity/authorization, consumes the
 //! durable inbox written by local TUI clients, and activates the route embedded
 //! in a notification when the user clicks it.
@@ -26,20 +26,20 @@ mod platform {
         UNUserNotificationCenter, UNUserNotificationCenterDelegate,
     };
 
-    const BROKER_EXECUTABLE_NAME: &str = "jcode-notification-broker";
+    const BROKER_EXECUTABLE_NAME: &str = "fusion-code-notification-broker";
     const POLL_INTERVAL_SECONDS: f64 = 0.25;
     const AUTHORIZATION_PENDING: u8 = 0;
     const AUTHORIZATION_GRANTED: u8 = 1;
     const AUTHORIZATION_DENIED: u8 = 2;
     const AUTHORIZATION_RETRY_TICKS: u32 = 240;
-    const ORIGIN_METADATA_KEY: &str = "jcode_origin";
+    const ORIGIN_METADATA_KEY: &str = "fusion_code_origin";
 
     define_class!(
         // SAFETY: NSObject has no subclassing requirements and BrokerDelegate
         // has no Drop implementation or Rust ivars.
         #[unsafe(super = NSObject)]
         #[thread_kind = MainThreadOnly]
-        #[name = "JcodeNotificationBrokerDelegate"]
+        #[name = "Fusion_codeNotificationBrokerDelegate"]
         struct BrokerDelegate;
 
         // SAFETY: NSObjectProtocol has no additional safety requirements.
@@ -265,7 +265,7 @@ mod platform {
             content.setSubtitle(&NSString::from_str(subtitle));
         }
         content.setBody(&NSString::from_str(&envelope.body));
-        content.setThreadIdentifier(&NSString::from_str("jcode-turn-complete"));
+        content.setThreadIdentifier(&NSString::from_str("fusion-code-turn-complete"));
         let route = serde_json::to_string(&envelope.origin)?;
         let metadata_key = NSString::from_str(ORIGIN_METADATA_KEY);
         let metadata_value = NSString::from_str(&route);

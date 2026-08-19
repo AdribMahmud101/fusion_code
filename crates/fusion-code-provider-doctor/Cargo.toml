@@ -1,0 +1,42 @@
+[package]
+name = "fusion-code-provider-doctor"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# Provider diagnostics that sit downstream of fusion-code-base: the strict
+# `fusion_code provider-doctor` end-to-end runner (provider_e2e), the live provider
+# probes it drives, and the auth-lifecycle contract driver. Split out of
+# fusion-code-base so edits to the doctor cluster no longer rebuild the
+# base -> app-core -> tui spine, and base compiles faster with lower peak
+# memory.
+
+[lib]
+name = "fusion_code_provider_doctor"
+path = "src/lib.rs"
+
+[dependencies]
+anyhow = "1"
+futures = "0.3"
+reqwest = { version = "0.12", default-features = false, features = ["json"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["time"] }
+
+# default-features = false: the doctor only needs base's always-on surface
+# (auth, provider runtimes, provider_catalog, live_tests). Feature unification
+# in the root binary re-enables embeddings/bedrock there.
+fusion-code-base = { path = "../fusion-code-base", default-features = false }
+fusion-code-provider-gemini-runtime = { path = "../fusion-code-provider-gemini-runtime" }
+fusion-code-provider-anthropic-runtime = { path = "../fusion-code-provider-anthropic-runtime" }
+fusion-code-provider-openai-runtime = { path = "../fusion-code-provider-openai-runtime" }
+fusion-code-provider-openrouter-runtime = { path = "../fusion-code-provider-openrouter-runtime" }
+fusion-code-provider-cursor-runtime = { path = "../fusion-code-provider-cursor-runtime" }
+fusion-code-provider-antigravity-runtime = { path = "../fusion-code-provider-antigravity-runtime" }
+fusion-code-provider-copilot-runtime = { path = "../fusion-code-provider-copilot-runtime" }
+
+[dev-dependencies]
+# The auth-lifecycle driver tests run inside fusion-code-base's auth test sandbox.
+fusion-code-base = { path = "../fusion-code-base", default-features = false, features = ["test-support"] }
+fusion-code-provider-metadata = { path = "../fusion-code-provider-metadata" }
+tokio = { version = "1", features = ["macros", "rt"] }

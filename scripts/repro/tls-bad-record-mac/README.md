@@ -12,7 +12,7 @@ Stream error: IO error: received fatal alert: BadRecordMac
 ```
 
 A `BadRecordMac` is a TLS record-authentication failure. It is transient: a
-fresh connection on retry almost always succeeds. The bug was that jcode failed
+fresh connection on retry almost always succeeds. The bug was that fusion_code failed
 these immediately instead of retrying, for two reasons:
 
 1. **OpenAI** maintained its own `is_retryable_error` allowlist that did not

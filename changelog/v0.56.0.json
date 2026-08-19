@@ -5,11 +5,11 @@
   "highlights": [
     "Redesigned TUI header: left-aligned, shows git branch beside the working directory, vertical auth list, and capped MCP/skills lines",
     "Much faster fuzzy filtering in pickers, with instant /model open for large remote catalogs",
-    "New versioned harness API socket lets external apps drive jcode sessions"
+    "New versioned harness API socket lets external apps drive fusion_code sessions"
   ],
   "improvements": [
     "/thinking-display is now the primary command for thinking visibility",
-    "Unseen-updates box moved above the jcode line and renders inside startup padding",
+    "Unseen-updates box moved above the fusion_code line and renders inside startup padding",
     "'/login to add provider:' heading lists unconfigured providers inline",
     "Initial empty screen stays put so the first prompt no longer shifts content",
     "Info widgets settle into stable placements instead of jumping around",

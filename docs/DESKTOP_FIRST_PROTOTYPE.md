@@ -1,11 +1,11 @@
 # Desktop First Prototype Target
 
-> Historical: this document describes the removed legacy `crates/jcode-desktop` app. The current desktop app is `crates/jcode-desktop2`.
+> Historical: this document describes the removed legacy `crates/fusion-code-desktop` app. The current desktop app is `crates/fusion-code-desktop2`.
 
 Status: Proposed
 Updated: 2026-04-25
 
-The first implementation step for Jcode Desktop should be **Phase 0: a fullscreen blank white canvas**.
+The first implementation step for Fusion_code Desktop should be **Phase 0: a fullscreen blank white canvas**.
 
 Do not start with:
 
@@ -65,14 +65,14 @@ It answers:
 The repository includes an install-oriented desktop entry at:
 
 ```text
-packaging/linux/jcode-desktop.desktop
+packaging/linux/fusion-code-desktop.desktop
 ```
 
-It expects a `jcode-desktop` binary to be available on `PATH`. For local testing after installing or copying the binary somewhere your desktop launcher can execute, copy the entry to your user applications directory:
+It expects a `fusion-code-desktop` binary to be available on `PATH`. For local testing after installing or copying the binary somewhere your desktop launcher can execute, copy the entry to your user applications directory:
 
 ```bash
 mkdir -p ~/.local/share/applications
-cp packaging/linux/jcode-desktop.desktop ~/.local/share/applications/
+cp packaging/linux/fusion-code-desktop.desktop ~/.local/share/applications/
 update-desktop-database ~/.local/share/applications 2>/dev/null || true
 ```
 

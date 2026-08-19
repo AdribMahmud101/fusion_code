@@ -1,0 +1,31 @@
+[package]
+name = "fusion-code-setup-hints"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+name = "fusion_code_setup_hints"
+path = "src/lib.rs"
+
+[dependencies]
+anyhow = "1"
+dirs = "5"
+fusion-code-build-meta = { path = "../fusion-code-build-meta" }
+fusion-code-config-types = { path = "../fusion-code-config-types" }
+fusion-code-core = { path = "../fusion-code-core" }
+fusion-code-logging = { path = "../fusion-code-logging" }
+fusion-code-storage = { path = "../fusion-code-storage" }
+fusion-code-terminal-launch = { path = "../fusion-code-terminal-launch" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+global-hotkey = "0.7"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_System_Threading", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_WindowsAndMessaging"] }
+
+[dev-dependencies]
+tempfile = "3"

@@ -1,0 +1,9 @@
+[package]
+name = "fusion-code-tui-style"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+fusion-code-logging = { path = "../fusion-code-logging" }
+ratatui = "0.30"

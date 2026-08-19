@@ -2,22 +2,22 @@
 import PackageDescription
 
 let package = Package(
-    name: "JCodeKit",
+    name: "FusionCodeKit",
     platforms: [
         .iOS(.v17),
         .macOS(.v14),
     ],
     products: [
-        .library(name: "JCodeKit", targets: ["JCodeKit"])
+        .library(name: "FusionCodeKit", targets: ["FusionCodeKit"])
     ],
     targets: [
         .target(
-            name: "JCodeKit",
+            name: "FusionCodeKit",
             swiftSettings: [.enableUpcomingFeature("StrictConcurrency")]
         ),
         .testTarget(
-            name: "JCodeKitTests",
-            dependencies: ["JCodeKit"]
+            name: "FusionCodeKitTests",
+            dependencies: ["FusionCodeKit"]
         ),
     ]
 )

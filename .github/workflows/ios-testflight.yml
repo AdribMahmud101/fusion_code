@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  BUNDLE_ID: com.jcode.mobile
+  BUNDLE_ID: com.fusion_code.mobile
   SCHEME: JCodeMobile
   TEAM_ID: TAS6ARKDN7
 

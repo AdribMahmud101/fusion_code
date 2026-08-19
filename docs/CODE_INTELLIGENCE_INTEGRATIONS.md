@@ -8,10 +8,10 @@
 > scope, and acceptance criteria so the work can be picked up deliberately.
 >
 > **Decision framing for all candidates:** consume as **optional MCP servers**
-> that jcode agents may call, never vendor into the codebase. Bundling external
-> engines would regress jcode's core architectural identity — a single small
-> Rust binary with in-process, local-first intelligence. jcode's existing MCP
-> client (`crates/jcode-base/src/mcp/`) is the integration point.
+> that fusion_code agents may call, never vendor into the codebase. Bundling external
+> engines would regress fusion_code's core architectural identity — a single small
+> Rust binary with in-process, local-first intelligence. fusion_code's existing MCP
+> client (`crates/fusion-code-base/src/mcp/`) is the integration point.
 
 ## Candidate Landscape (researched 2026-08-19)
 
@@ -35,14 +35,14 @@ Integrate **sem** as an optional MCP server for entity-level git workflows:
 instead of "lines x-y changed", the agent sees "function `blahh` was modified",
 plus rename/move detection, cross-file impact, and token-budgeted context.
 
-**Why it fits jcode:** single Rust binary (no Python runtime), agent-native by
+**Why it fits fusion_code:** single Rust binary (no Python runtime), agent-native by
 design (MCP tools `sem_impact`, `sem_context`, `sem_diff`, `sem_entities`,
 `sem_blame`, `sem_log`, plus `--format json`), and it directly addresses
 Gap 3 (weak git-native workflows) from `docs/COMPETITIVE_ANALYSIS.md`.
 
 **What it adds (non-overlapping):**
 
-| Capability | sem | jcode today |
+| Capability | sem | fusion_code today |
 |---|---|---|
 | Entity-level diff (function/class granularity, rename/move detection) | ✅ | ❌ (plain `git diff` via bash) |
 | Cross-file impact of an entity | ✅ | ❌ (agent greps manually) |
@@ -57,19 +57,19 @@ name collision with GNU Parallel's `sem` binary.
 ### Proposed Scope
 
 1. **Docs only (first step):** user guide — install, `sem mcp` registration in
-   jcode's MCP config, prompt guidance for when to use each tool.
-2. **Optional convenience (later):** `jcode mcp add` command
+   fusion_code's MCP config, prompt guidance for when to use each tool.
+2. **Optional convenience (later):** `fusion_code mcp add` command
    (independently proposed in COMPETITIVE_ANALYSIS.md Gap 7) registers the
    server with one line.
-3. **Not in scope:** embedding sem's entity extraction in-process; jcode's
+3. **Not in scope:** embedding sem's entity extraction in-process; fusion_code's
    `repo_map` remains the in-binary symbol index.
 
 ### Acceptance Criteria (if picked up)
 
-- A jcode session can review uncommitted work and the agent calls
+- A fusion_code session can review uncommitted work and the agent calls
   `sem_diff`/`sem_impact`/`sem_context` successfully.
-- Zero changes to the jcode binary or crate graph for basic usage.
-- No RAM/size regression in jcode; sem runs as an external process.
+- Zero changes to the fusion_code binary or crate graph for basic usage.
+- No RAM/size regression in fusion_code; sem runs as an external process.
 - Fallback unchanged: users without sem get today's behavior.
 
 ---
@@ -83,15 +83,15 @@ intelligence: real dependency **edges** (calls, imports, inheritance) that
 `repo_map` cannot produce, blast-radius of a change before making it,
 git-diff impact, and a CI safety gate.
 
-**Why it fits jcode:** deterministic — no embeddings, no LLM, no API keys;
+**Why it fits fusion_code:** deterministic — no embeddings, no LLM, no API keys;
 explicit edge confidence and "honest unknown" resolution philosophy matches
-jcode's local-first determinism. Single Rust binary, fast indexing
+fusion_code's local-first determinism. Single Rust binary, fast indexing
 (tokio @ 178k LOC in ~1.6s), 16 MCP tools, and every tool response carries
 `suggested_next_tool` for agent chaining.
 
 **What it adds (non-overlapping):**
 
-| Capability | arbor | jcode today |
+| Capability | arbor | fusion_code today |
 |---|---|---|
 | Call-graph edges (callers/callees, transitive) | ✅ | ❌ |
 | Blast radius before refactoring (`arbor refactor <sym>`) | ✅ | ❌ |
@@ -106,17 +106,17 @@ cache format changes between releases.
 ### Proposed Scope
 
 1. **Docs only (first step):** user guide — `arbor setup` + `arbor bridge` MCP
-   registration in jcode's MCP config, recommended agent workflow
+   registration in fusion_code's MCP config, recommended agent workflow
    (`get_map` → `search_symbols`/`get_file_graph` → Read).
-2. **Optional convenience (later):** `jcode mcp add` support.
+2. **Optional convenience (later):** `fusion_code mcp add` support.
 3. **Not in scope:** in-process reimplementation; `repo_map` stays the default
    symbol path (arbor's `map` is a heavier optional superset).
 
 ### Acceptance Criteria (if picked up)
 
-- A jcode session can ask "what breaks if I change X" and the agent calls
+- A fusion_code session can ask "what breaks if I change X" and the agent calls
   `get_blast_radius`/`analyze_impact` successfully.
-- Zero changes to the jcode binary or crate graph for basic usage.
+- Zero changes to the fusion_code binary or crate graph for basic usage.
 - No RAM/size regression; arbor runs as an external process.
 
 ---
@@ -130,7 +130,7 @@ sections below.
 
 ### What CRG Adds (non-overlapping value)
 
-| Capability | CRG | jcode today |
+| Capability | CRG | fusion_code today |
 |---|---|---|
 | Blast-radius analysis (callers/dependents/tests of a change) | ✅ | ❌ |
 | Risk-scored PR review with token savings panel | ✅ | ❌ |
@@ -141,31 +141,31 @@ sections below.
 
 ### What CRG Does NOT Solve
 
-- **Gap 2 (LSP navigation) — now shipped.** jcode has its own LSP client
-  (`crates/jcode-base/src/lsp/`) exposed as the opt-in `lsp` tool: 9
+- **Gap 2 (LSP navigation) — now shipped.** fusion_code has its own LSP client
+  (`crates/fusion-code-base/src/lsp/`) exposed as the opt-in `lsp` tool: 9
   operations (go-to-definition, references, hover, document/workspace
   symbols, implementation, call hierarchy), 1-based→0-based coordinate
   conversion, 10 MB file cap, external child processes pooled per
   (server, workspace) with idle unload, disabled by default
-  (`[lsp] enabled = true` or `JCODE_LSP_ENABLED=1`). CRG remains a static
+  (`[lsp] enabled = true` or `FUSION_CODE_LSP_ENABLED=1`). CRG remains a static
   code graph and adds nothing on top of the shipped LSP client; its
   blast-radius/PR-review value is orthogonal.
 
 ### CRG Proposed Scope
 
 1. **Docs only (first step):** user guide — `pip install code-review-graph`,
-   `code-review-graph install`, MCP registration in jcode's config.
-2. **Optional convenience (later):** `jcode mcp add` support.
+   `code-review-graph install`, MCP registration in fusion_code's config.
+2. **Optional convenience (later):** `fusion_code mcp add` support.
 3. **Not in scope:** parsing CRG's SQLite graph in-process or any runtime
    dependency on Python.
 
 ### CRG Acceptance Criteria (if picked up)
 
-- A jcode session can run a review prompt and the agent successfully calls
+- A fusion_code session can run a review prompt and the agent successfully calls
   CRG's MCP tools (`detect_changes`, `get_impact_radius`,
   `get_review_context`).
-- Zero changes to the jcode binary or crate graph for basic usage.
-- No RAM/size regression in jcode itself; CRG runs as an external process.
+- Zero changes to the fusion_code binary or crate graph for basic usage.
+- No RAM/size regression in fusion_code itself; CRG runs as an external process.
 - Documented fallback: users without CRG installed get identical behavior
   today (tool absent, agent falls back to `repo_map` + `agentgrep`).
 
@@ -173,7 +173,7 @@ sections below.
 
 ## 4. octocode — Optional LSP Wrapper
 
-**Superseded** by jcode's own LSP client: the `lsp` tool
+**Superseded** by fusion_code's own LSP client: the `lsp` tool
 (`[lsp] enabled = true`, servers per extension in config.toml) delivers
 go-to-definition, references, hover, symbols, and call hierarchy directly,
 with zero extra processes and no embedding-provider dependency. octocode's
@@ -198,14 +198,14 @@ was evaluated for is closed in-binary.
 
 ## Overlap To Avoid
 
-jcode already ships overlapping primitives; no integration may duplicate them
+fusion_code already ships overlapping primitives; no integration may duplicate them
 inside the codebase:
 
-- `repo_map` tool (`crates/jcode-repo-map/`) — static symbol extraction/ranking
-- `lsp` tool (`crates/jcode-base/src/lsp/`) — type-aware navigation via
+- `repo_map` tool (`crates/fusion-code-repo-map/`) — static symbol extraction/ranking
+- `lsp` tool (`crates/fusion-code-base/src/lsp/`) — type-aware navigation via
   external language servers (opt-in)
-- Memory graph with local MiniLM embeddings (`crates/jcode-embedding/`)
-- Built-in MCP **client** support (`crates/jcode-base/src/mcp/`)
+- Memory graph with local MiniLM embeddings (`crates/fusion-code-embedding/`)
+- Built-in MCP **client** support (`crates/fusion-code-base/src/mcp/`)
 
 All candidates are additional MCP servers the agent *may* use, exactly like
 any third-party MCP server a user configures today.
@@ -213,7 +213,7 @@ any third-party MCP server a user configures today.
 ## Shared Open Questions
 
 - MCP config discovery: can each tool's `install`/`setup` write config that
-  jcode reads, or must jcode add a config shim (later, with `jcode mcp add`)?
+  fusion_code reads, or must fusion_code add a config shim (later, with `fusion_code mcp add`)?
 - Should `repo_map` gain a "changed files" mode (`focus`-style) to cover
   simple review flows natively, reducing how often these servers are needed?
 
@@ -221,5 +221,5 @@ any third-party MCP server a user configures today.
 
 - `docs/COMPETITIVE_ANALYSIS.md` — Gap 2 (LSP, partially closed by `repo_map`),
   Gap 3 (git workflows), Gap 7 (MCP maturity), Gap 9 (CI mode)
-- `crates/jcode-base/src/mcp/` — existing MCP client infrastructure
-- `crates/jcode-repo-map/` — the in-binary alternative for symbol-level context
+- `crates/fusion-code-base/src/mcp/` — existing MCP client infrastructure
+- `crates/fusion-code-repo-map/` — the in-binary alternative for symbol-level context

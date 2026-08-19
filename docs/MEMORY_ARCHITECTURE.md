@@ -179,7 +179,7 @@ User-defined or automatically inferred labels.
 - Extracted by sidecar during end-of-session processing
 
 **Examples:**
-- `#project:jcode` - Project-specific
+- `#project:fusion_code` - Project-specific
 - `#rust`, `#python` - Language-specific
 - `#auth`, `#database` - Domain-specific
 - `#preference`, `#correction` - Category tags
@@ -670,7 +670,7 @@ sequenceDiagram
 ## Storage Layout
 
 ```
-~/.jcode/memory/
+~/.fusion_code/memory/
 ├── graph.json                    # Serialized petgraph
 ├── projects/
 │   └── <project_hash>.json       # Per-directory memories
@@ -745,7 +745,7 @@ memory { action: "tag", id: "...", tags: ["new", "tags"] }
 ### Phase 7: Full Integration ✅
 - [x] End-of-session extraction
 - [x] Sidecar consolidation on write (see below)
-- [x] User control CLI (`jcode memory` commands)
+- [x] User control CLI (`fusion_code memory` commands)
 - [x] Memory export/import
 
 ### Phase 7.5: Sidecar Consolidation (Inline, Per-Turn) ✅
@@ -801,7 +801,7 @@ Before storing any memory, scan for:
 
 > **Status:** TODO - Design pending
 
-Similar to how humans consolidate memories during sleep, jcode can run background consolidation to optimize the memory graph:
+Similar to how humans consolidate memories during sleep, fusion_code can run background consolidation to optimize the memory graph:
 
 ### Concept
 

@@ -1,0 +1,16 @@
+[Unit]
+Description=fusion_code server with WebSocket gateway
+After=network.target
+
+[Service]
+Environment=PATH=/home/ec2-user/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=FUSION_CODE_BEDROCK_ENABLE=1
+Environment=AWS_REGION=us-east-1
+Environment=FUSION_CODE_BEDROCK_MODEL=us.anthropic.claude-opus-4-6-v1
+ExecStartPre=/bin/rm -f /run/user/1000/fusion-code-daemon.lock /run/user/1000/fusion_code.sock /run/user/1000/fusion_code.sock.hash /run/user/1000/fusion-code-debug.sock
+ExecStart=/home/ec2-user/.local/bin/fusion_code --provider bedrock serve
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

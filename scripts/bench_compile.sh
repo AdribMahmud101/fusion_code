@@ -12,8 +12,8 @@ Usage:
 Targets:
   check            Run cargo check --quiet
   build            Run cargo build --quiet
-  release-jcode    Run scripts/dev_cargo.sh build --release -p jcode --bin jcode --quiet
-  selfdev-jcode    Run scripts/dev_cargo.sh build --profile selfdev -p jcode --bin jcode --quiet
+  release-fusion_code    Run scripts/dev_cargo.sh build --release -p fusion_code --bin fusion_code --quiet
+  selfdev-fusion_code    Run scripts/dev_cargo.sh build --profile selfdev -p fusion_code --bin fusion_code --quiet
 
 Options:
   --cold                 Run cargo clean before timing the first run
@@ -27,9 +27,9 @@ Examples:
   scripts/bench_compile.sh check
   scripts/bench_compile.sh check --runs 3 --touch src/server.rs
   scripts/bench_compile.sh check --runs 3 --edit src/server.rs
-  scripts/bench_compile.sh build -- --package jcode --bin test_api
-  scripts/bench_compile.sh release-jcode --json
-  scripts/bench_compile.sh selfdev-jcode --json
+  scripts/bench_compile.sh build -- --package fusion_code --bin test_api
+  scripts/bench_compile.sh release-fusion_code --json
+  scripts/bench_compile.sh selfdev-fusion_code --json
 USAGE
 }
 
@@ -119,11 +119,11 @@ case "$target" in
   build)
     cmd=(cargo build --quiet)
     ;;
-  release-jcode)
-    cmd=(scripts/dev_cargo.sh build --release -p jcode --bin jcode --quiet)
+  release-fusion_code)
+    cmd=(scripts/dev_cargo.sh build --release -p fusion_code --bin fusion_code --quiet)
     ;;
-  selfdev-jcode)
-    cmd=(scripts/dev_cargo.sh build --profile selfdev -p jcode --bin jcode --quiet)
+  selfdev-fusion_code)
+    cmd=(scripts/dev_cargo.sh build --profile selfdev -p fusion_code --bin fusion_code --quiet)
     ;;
   *)
     printf 'error: unsupported target: %s\n' "$target" >&2

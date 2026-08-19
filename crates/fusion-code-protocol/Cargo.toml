@@ -1,0 +1,21 @@
+[package]
+name = "fusion-code-protocol"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+fusion-code-batch-types = { path = "../fusion-code-batch-types" }
+fusion-code-config-types = { path = "../fusion-code-config-types" }
+fusion-code-message-types = { path = "../fusion-code-message-types" }
+fusion-code-plan = { path = "../fusion-code-plan" }
+fusion-code-provider-core = { path = "../fusion-code-provider-core" }
+fusion-code-selfdev-types = { path = "../fusion-code-selfdev-types" }
+fusion-code-session-types = { path = "../fusion-code-session-types" }
+fusion-code-side-panel-types = { path = "../fusion-code-side-panel-types" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+anyhow = "1"
+rand = "0.9"

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Deterministic fake LSP server for jcode e2e tests.
+"""Deterministic fake LSP server for fusion_code e2e tests.
 
 Speaks real Content-Length-framed JSON-RPC over stdio (the same wire a real
-language server uses), answering every request the jcode `lsp` tool can send
+language server uses), answering every request the fusion_code `lsp` tool can send
 with canned, verifiable responses. Used by tests/e2e/lsp_session_flow.rs.
 
 Response shapes follow the LSP spec closely enough that the client-side
@@ -86,7 +86,7 @@ def handle_request(message):
                 "implementationProvider": True,
                 "callHierarchyProvider": True,
             },
-            "serverInfo": {"name": "jcode-fake-lsp", "version": "0.0.1"},
+            "serverInfo": {"name": "fusion-code-fake-lsp", "version": "0.0.1"},
         }
     elif method == "shutdown":
         result = None

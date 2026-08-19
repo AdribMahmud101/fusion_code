@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Populate the platform npm packages from jcode release tarballs.
+# Populate the platform npm packages from fusion_code release tarballs.
 set -euo pipefail
 
 if [ "$#" -ne 1 ]; then
@@ -20,9 +20,9 @@ prepare() {
   chmod +x "$package_dir/bin/$installed_binary"
 }
 
-prepare linux-x64 jcode-linux-x86_64.tar.gz jcode-linux-x86_64 jcode
-prepare linux-arm64 jcode-linux-aarch64.tar.gz jcode-linux-aarch64 jcode
-prepare darwin-x64 jcode-macos-x86_64.tar.gz jcode-macos-x86_64 jcode
-prepare darwin-arm64 jcode-macos-aarch64.tar.gz jcode-macos-aarch64 jcode
-prepare win32-x64 jcode-windows-x86_64.tar.gz jcode-windows-x86_64.exe jcode.exe
-prepare win32-arm64 jcode-windows-aarch64.tar.gz jcode-windows-aarch64.exe jcode.exe
+prepare linux-x64 fusion-code-linux-x86_64.tar.gz fusion-code-linux-x86_64 fusion_code
+prepare linux-arm64 fusion-code-linux-aarch64.tar.gz fusion-code-linux-aarch64 fusion_code
+prepare darwin-x64 fusion-code-macos-x86_64.tar.gz fusion-code-macos-x86_64 fusion_code
+prepare darwin-arm64 fusion-code-macos-aarch64.tar.gz fusion-code-macos-aarch64 fusion_code
+prepare win32-x64 fusion-code-windows-x86_64.tar.gz fusion-code-windows-x86_64.exe fusion_code.exe
+prepare win32-arm64 fusion-code-windows-aarch64.tar.gz fusion-code-windows-aarch64.exe fusion_code.exe

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Generate a human-readable release notes body for a jcode release (issue #435).
+# Generate a human-readable release notes body for a fusion_code release (issue #435).
 #
 # Usage:
 #   scripts/generate_release_notes.sh <tag> [previous-tag]
@@ -33,7 +33,7 @@ repo_slug() {
         echo "${BASH_REMATCH[1]%.git}"
         return
     fi
-    echo "1jehuang/jcode"
+    echo "AdribMahmud101/fusion_code"
 }
 
 REPO="$(repo_slug)"

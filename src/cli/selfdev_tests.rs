@@ -37,9 +37,9 @@ impl Drop for EnvVarGuard {
 }
 
 fn set_socket_test_env(socket_path: &Path, runtime_dir: &Path) -> EnvVarGuard {
-    let guard = EnvVarGuard::capture(&["JCODE_SOCKET", "JCODE_RUNTIME_DIR"]);
+    let guard = EnvVarGuard::capture(&["FUSION_CODE_SOCKET", "FUSION_CODE_RUNTIME_DIR"]);
     crate::server::set_socket_path(socket_path.to_str().expect("utf8 socket path"));
-    crate::env::set_var("JCODE_RUNTIME_DIR", runtime_dir);
+    crate::env::set_var("FUSION_CODE_RUNTIME_DIR", runtime_dir);
     guard
 }
 
@@ -53,12 +53,12 @@ impl TestEnvGuard {
     fn new() -> anyhow::Result<Self> {
         let lock = lock_env();
         let temp_home = tempfile::Builder::new()
-            .prefix("jcode-selfdev-test-home-")
+            .prefix("fusion-code-selfdev-test-home-")
             .tempdir()?;
-        let env = EnvVarGuard::capture(&["JCODE_HOME", "JCODE_TEST_SESSION"]);
+        let env = EnvVarGuard::capture(&["FUSION_CODE_HOME", "FUSION_CODE_TEST_SESSION"]);
 
-        crate::env::set_var("JCODE_HOME", temp_home.path());
-        crate::env::set_var("JCODE_TEST_SESSION", "1");
+        crate::env::set_var("FUSION_CODE_HOME", temp_home.path());
+        crate::env::set_var("FUSION_CODE_TEST_SESSION", "1");
 
         Ok(Self {
             _lock: lock,
@@ -200,7 +200,7 @@ async fn test_selfdev_session_and_registry() {
     assert!(result.is_ok(), "selfdev tool should execute successfully");
 
     let _ = std::fs::remove_file(
-        storage::jcode_dir()
+        storage::fusion_code_dir()
             .unwrap()
             .join("sessions")
             .join(format!("{}.json", session_id)),
@@ -211,7 +211,7 @@ async fn test_selfdev_session_and_registry() {
 async fn test_wait_for_reloading_server_returns_false_when_reload_failed() {
     let _guard = crate::storage::lock_test_env();
     let temp = tempfile::tempdir().expect("tempdir");
-    let socket_path = temp.path().join("jcode.sock");
+    let socket_path = temp.path().join("fusion_code.sock");
     let _env = set_socket_test_env(&socket_path, temp.path());
     crate::server::write_reload_state(
         "reload-test",
@@ -229,7 +229,7 @@ async fn test_wait_for_reloading_server_returns_false_when_reload_failed() {
 async fn test_wait_for_reloading_server_returns_true_for_live_listener() {
     let _guard = crate::storage::lock_test_env();
     let temp = tempfile::tempdir().expect("tempdir");
-    let socket_path = temp.path().join("jcode.sock");
+    let socket_path = temp.path().join("fusion_code.sock");
     let _env = set_socket_test_env(&socket_path, temp.path());
     let _listener = crate::transport::Listener::bind(&socket_path).expect("bind listener");
 
@@ -243,11 +243,11 @@ fn isolated_launcher_env() -> (
 ) {
     let lock = lock_env();
     let temp = tempfile::tempdir().expect("tempdir");
-    let env = EnvVarGuard::capture(&["JCODE_INSTALL_DIR", "JCODE_HOME", "HOME", "USERPROFILE"]);
+    let env = EnvVarGuard::capture(&["FUSION_CODE_INSTALL_DIR", "FUSION_CODE_HOME", "HOME", "USERPROFILE"]);
     crate::env::set_var("HOME", temp.path());
     crate::env::set_var("USERPROFILE", temp.path());
-    crate::env::remove_var("JCODE_INSTALL_DIR");
-    crate::env::remove_var("JCODE_HOME");
+    crate::env::remove_var("FUSION_CODE_INSTALL_DIR");
+    crate::env::remove_var("FUSION_CODE_HOME");
     (lock, env, temp)
 }
 
@@ -256,15 +256,15 @@ fn set_var<T: AsRef<OsStr>>(name: &str, value: T) {
 }
 
 #[test]
-fn test_launcher_dir_uses_trimmed_install_dir_before_jcode_home() {
+fn test_launcher_dir_uses_trimmed_install_dir_before_fusion_code_home() {
     let (_lock, _env, temp) = isolated_launcher_env();
     let install_dir = temp.path().join("install bin");
-    let jcode_home = temp.path().join("jcode-home");
+    let fusion_code_home = temp.path().join("fusion-code-home");
     set_var(
-        "JCODE_INSTALL_DIR",
+        "FUSION_CODE_INSTALL_DIR",
         format!("  {}  ", install_dir.display()),
     );
-    set_var("JCODE_HOME", &jcode_home);
+    set_var("FUSION_CODE_HOME", &fusion_code_home);
 
     assert_eq!(build::launcher_dir().expect("launcher dir"), install_dir);
 }
@@ -272,8 +272,8 @@ fn test_launcher_dir_uses_trimmed_install_dir_before_jcode_home() {
 #[test]
 fn test_launcher_dir_ignores_blank_overrides_and_uses_home_default() {
     let (_lock, _env, temp) = isolated_launcher_env();
-    set_var("JCODE_INSTALL_DIR", "   ");
-    set_var("JCODE_HOME", "\t");
+    set_var("FUSION_CODE_INSTALL_DIR", "   ");
+    set_var("FUSION_CODE_HOME", "\t");
 
     let expected = default_launcher_dir(temp.path());
     assert_eq!(build::launcher_dir().expect("launcher dir"), expected);
@@ -281,7 +281,7 @@ fn test_launcher_dir_ignores_blank_overrides_and_uses_home_default() {
 
 fn default_launcher_dir(home: &Path) -> PathBuf {
     if cfg!(windows) {
-        home.join("AppData").join("Local").join("jcode").join("bin")
+        home.join("AppData").join("Local").join("fusion_code").join("bin")
     } else {
         home.join(".local").join("bin")
     }
@@ -299,10 +299,10 @@ fn test_selfdev_build_command_prefers_repo_wrapper_when_present() {
     assert_eq!(build.program, "bash");
     assert_eq!(build.args.first().map(String::as_str), Some("-lc"));
     let command = build.args.get(1).expect("shell command");
-    assert!(command.contains("dev_cargo.sh' build --profile selfdev -p jcode --bin jcode"));
-    assert!(!command.contains("jcode-desktop"));
-    assert!(build.display.contains("-p jcode --bin jcode"));
-    assert!(!build.display.contains("jcode-desktop"));
+    assert!(command.contains("dev_cargo.sh' build --profile selfdev -p fusion_code --bin fusion_code"));
+    assert!(!command.contains("fusion-code-desktop"));
+    assert!(build.display.contains("-p fusion_code --bin fusion_code"));
+    assert!(!build.display.contains("fusion-code-desktop"));
 }
 
 #[test]
@@ -312,8 +312,8 @@ fn test_selfdev_build_command_falls_back_to_cargo_when_wrapper_missing() {
     assert_eq!(build.program, "bash");
     assert_eq!(build.args.first().map(String::as_str), Some("-lc"));
     let command = build.args.get(1).expect("shell command");
-    assert!(command.contains("cargo build --profile selfdev -p jcode --bin jcode"));
-    assert!(!command.contains("jcode-desktop"));
+    assert!(command.contains("cargo build --profile selfdev -p fusion_code --bin fusion_code"));
+    assert!(!command.contains("fusion-code-desktop"));
 }
 
 #[test]
@@ -321,11 +321,11 @@ fn test_selfdev_build_command_can_target_all() {
     let temp = tempfile::tempdir().expect("tempdir");
     let build =
         build::selfdev_build_command_for_target(temp.path(), build::SelfDevBuildTarget::All);
-    assert!(build.display.contains("-p jcode --bin jcode"));
+    assert!(build.display.contains("-p fusion_code --bin fusion_code"));
     assert!(
         build
             .display
-            .contains("-p jcode-desktop2 --bin jcode-desktop2")
+            .contains("-p fusion-code-desktop2 --bin fusion-code-desktop2")
     );
 }
 
@@ -334,8 +334,8 @@ fn test_selfdev_build_command_can_target_tui_only() {
     let temp = tempfile::tempdir().expect("tempdir");
     let build =
         build::selfdev_build_command_for_target(temp.path(), build::SelfDevBuildTarget::Tui);
-    assert!(build.display.contains("-p jcode --bin jcode"));
-    assert!(!build.display.contains("jcode-desktop"));
+    assert!(build.display.contains("-p fusion_code --bin fusion_code"));
+    assert!(!build.display.contains("fusion-code-desktop"));
 }
 
 #[test]
@@ -343,10 +343,10 @@ fn test_selfdev_build_command_can_target_desktop_only() {
     let temp = tempfile::tempdir().expect("tempdir");
     let build =
         build::selfdev_build_command_for_target(temp.path(), build::SelfDevBuildTarget::Desktop2);
-    assert!(!build.display.contains("-p jcode --bin jcode"));
+    assert!(!build.display.contains("-p fusion_code --bin fusion_code"));
     assert!(
         build
             .display
-            .contains("-p jcode-desktop2 --bin jcode-desktop2")
+            .contains("-p fusion-code-desktop2 --bin fusion-code-desktop2")
     );
 }

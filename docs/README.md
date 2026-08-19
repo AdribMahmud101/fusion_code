@@ -1,6 +1,6 @@
-# jcode Docs
+# fusion_code Docs
 
-Reference documentation for the jcode codebase.
+Reference documentation for the fusion_code codebase.
 
 ## Layout
 

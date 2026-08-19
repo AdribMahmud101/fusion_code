@@ -1,6 +1,6 @@
 use crate::test_support::*;
-use jcode::lsp::pool::LspPoolKey;
-use jcode::tool::{ToolContext, ToolExecutionMode};
+use fusion_code::lsp::pool::LspPoolKey;
+use fusion_code::tool::{ToolContext, ToolExecutionMode};
 use serde_json::json;
 
 // ============================================================================
@@ -50,15 +50,15 @@ async fn lsp_tool_session_flow_with_fake_server() -> Result<()> {
          \".rs\" = {{ command = \"python3\", args = [\"{}\"] }}\n",
         fixture_path().display()
     );
-    let home = std::env::var("JCODE_HOME").expect("JCODE_HOME set by setup_test_env");
+    let home = std::env::var("FUSION_CODE_HOME").expect("FUSION_CODE_HOME set by setup_test_env");
     std::fs::write(std::path::Path::new(&home).join("config.toml"), config_toml)?;
-    let _lsp_env = EnvVarGuard::set("JCODE_LSP_ENABLED", "1");
-    // jcode-base is compiled without cfg(test) in this binary, so the config
+    let _lsp_env = EnvVarGuard::set("FUSION_CODE_LSP_ENABLED", "1");
+    // fusion-code-base is compiled without cfg(test) in this binary, so the config
     // cache re-checks env/files only every 500ms; earlier tests in this
     // process may have primed it. Force a reload so the config is visible now.
-    jcode::config::invalidate_config_cache();
+    fusion_code::config::invalidate_config_cache();
 
-    let provider: Arc<dyn jcode::provider::Provider> = Arc::new(MockProvider::new());
+    let provider: Arc<dyn fusion_code::provider::Provider> = Arc::new(MockProvider::new());
     let registry = Registry::new(provider).await;
     assert!(
         registry.tool_names().await.iter().any(|name| name == "lsp"),
@@ -255,7 +255,7 @@ async fn lsp_tool_session_flow_with_fake_server() -> Result<()> {
 
     // Scoped cleanup: unload this test's fake server child. (Uses the exact
     // pool key the tool resolved, so other tests' servers are untouched.)
-    jcode::tool::lsp::shared_lsp_pool()
+    fusion_code::tool::lsp::shared_lsp_pool()
         .shutdown(&LspPoolKey::new(".rs", workspace.clone()))
         .await;
 
@@ -290,12 +290,12 @@ async fn lsp_realtime_rust_analyzer() -> Result<()> {
          [lsp.servers]\n\
          \".rs\" = {{ command = \"rust-analyzer\" }}\n"
     );
-    let home = std::env::var("JCODE_HOME").expect("JCODE_HOME set by setup_test_env");
+    let home = std::env::var("FUSION_CODE_HOME").expect("FUSION_CODE_HOME set by setup_test_env");
     std::fs::write(std::path::Path::new(&home).join("config.toml"), config_toml)?;
-    let _lsp_env = EnvVarGuard::set("JCODE_LSP_ENABLED", "1");
-    jcode::config::invalidate_config_cache();
+    let _lsp_env = EnvVarGuard::set("FUSION_CODE_LSP_ENABLED", "1");
+    fusion_code::config::invalidate_config_cache();
 
-    let provider: Arc<dyn jcode::provider::Provider> = Arc::new(MockProvider::new());
+    let provider: Arc<dyn fusion_code::provider::Provider> = Arc::new(MockProvider::new());
     let registry = Registry::new(provider).await;
 
     // Fresh cold-start index: rust-analyzer may answer null before it has
@@ -327,7 +327,7 @@ async fn lsp_realtime_rust_analyzer() -> Result<()> {
         "rust-analyzer should resolve helper()'s definition: {definition}"
     );
 
-    jcode::tool::lsp::shared_lsp_pool()
+    fusion_code::tool::lsp::shared_lsp_pool()
         .shutdown(&LspPoolKey::new(".rs", workspace.clone()))
         .await;
     Ok(())

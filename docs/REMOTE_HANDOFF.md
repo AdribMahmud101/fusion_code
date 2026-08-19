@@ -4,7 +4,7 @@ Status: exploration. Nothing here is implemented yet.
 
 ## The idea
 
-A session is currently pinned to the machine whose `jcode` server owns it. Remote
+A session is currently pinned to the machine whose `fusion_code` server owns it. Remote
 handoff means: **move a live session, mid-turn if needed, from one host to another**,
 without losing transcript, tool state, or the user's attention.
 
@@ -33,7 +33,7 @@ Most of the value is in attach. Migration is the hard, rarer one.
 | Unix socket protocol | `server/socket.rs`, `client_api.rs` | Line-delimited JSON `Request`/`ServerEvent`. Transport-agnostic in shape, not in code. |
 | Reload handoff | `server/reload.rs`, `restart_snapshot.rs` | Already serializes live server state across a process swap. This is migration, minus the network. |
 | Relay | `server/jade_relay.rs` | Long-poll bridge to a remote control plane; the phone/web path. |
-| Harness API | `jcode-harness-api{,-server}` | A second, more structured client surface. |
+| Harness API | `fusion-code-harness-api{,-server}` | A second, more structured client surface. |
 
 The important observation: **reload already solves the state-transfer half of
 migration**, and **takeover already solves the ownership half of attach**. Remote
@@ -46,9 +46,9 @@ handoff is mostly plumbing those two through a transport that is not a local soc
 Today clients dial `socket_path()`. Introduce a `SessionTransport` with three impls:
 
 - `Local(UnixStream)` — today's path, zero behavior change.
-- `Ssh(profile)` — `ssh -S <control-socket> <target> jcode serve --stdio`, framed over
+- `Ssh(profile)` — `ssh -S <control-socket> <target> fusion_code serve --stdio`, framed over
   stdin/stdout. Reuses the existing verified ControlMaster, so no new auth surface and
-  no credential handling in jcode.
+  no credential handling in fusion_code.
 - `Relay` — existing jade relay framing, for hosts that cannot be SSH'd into.
 
 Everything above this layer keeps speaking the same `Request`/`ServerEvent` JSON. This
@@ -76,7 +76,7 @@ fixing regardless of handoff.
 
 `/handoff desktop --move`. Sequence:
 
-1. **Preflight** on the target: jcode present and version-compatible, workspace path
+1. **Preflight** on the target: fusion_code present and version-compatible, workspace path
    exists, git remote/commit matches, provider credentials available. Refuse loudly
    rather than half-migrating. Version skew is the most likely real-world failure.
 2. **Quiesce**: finish or checkpoint the current turn. Reuse the graceful-shutdown

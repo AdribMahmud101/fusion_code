@@ -1,7 +1,7 @@
 # Render-Core Parity: Acceptance Criteria, Thresholds, and Statistical Reporting
 
-Status: adopted for the `jcode-render-core` -> TUI switchover.
-Harness: `crates/jcode-tui-markdown/src/render_core_adapter_tests.rs`
+Status: adopted for the `fusion-code-render-core` -> TUI switchover.
+Harness: `crates/fusion-code-tui-markdown/src/render_core_adapter_tests.rs`
 (differential tests comparing `render_markdown_via_core*` against the legacy
 `render_markdown*` pipeline).
 
@@ -30,9 +30,9 @@ about the residual mismatch probability, not what we tolerate.
 
 | Tier | Iterations per fuzz suite | Gate | Residual mismatch rate bound (95%, rule of three: p < 3/N) |
 |------|---------------------------|------|--------------------------------------------------|
-| CI (default) | 5000 (L1, L2), 3000×3 widths = 9000 renders (L3) | must pass on every PR touching `jcode-tui-markdown`, `jcode-render-core` | p < 6.0e-4 per generated document (L1/L2); p < 1.0e-3 per doc per width (L3) |
-| Pre-switchover deep run | `JCODE_MD_FUZZ_ITERS=100000` | must pass once, on the exact commit proposed for switchover | p < 3.0e-5 per generated document |
-| Nightly (optional soak) | `JCODE_MD_FUZZ_ITERS=25000`, rotating `JCODE_MD_FUZZ_SEED` (e.g. epoch-day) | failures file an issue with repro seed | accumulates coverage across seeds over time |
+| CI (default) | 5000 (L1, L2), 3000×3 widths = 9000 renders (L3) | must pass on every PR touching `fusion-code-tui-markdown`, `fusion-code-render-core` | p < 6.0e-4 per generated document (L1/L2); p < 1.0e-3 per doc per width (L3) |
+| Pre-switchover deep run | `FUSION_CODE_MD_FUZZ_ITERS=100000` | must pass once, on the exact commit proposed for switchover | p < 3.0e-5 per generated document |
+| Nightly (optional soak) | `FUSION_CODE_MD_FUZZ_ITERS=25000`, rotating `FUSION_CODE_MD_FUZZ_SEED` (e.g. epoch-day) | failures file an issue with repro seed | accumulates coverage across seeds over time |
 
 Rationale for the bound: with N i.i.d. generated documents and 0 observed
 mismatches, the one-sided 95% upper confidence bound on the mismatch
@@ -62,9 +62,9 @@ contract on failure:
 - **Reproducibility:** each failure reports the iteration index `i`; the
   per-iteration RNG is derived as
   `seed = base_seed + i * 0x100000001B3`, so any single failure is
-  reproducible with `JCODE_MD_FUZZ_SEED=<base_seed> JCODE_MD_FUZZ_ITERS=<i+1>`
+  reproducible with `FUSION_CODE_MD_FUZZ_SEED=<base_seed> FUSION_CODE_MD_FUZZ_ITERS=<i+1>`
   (or by re-deriving the single seed). `base_seed` defaults are fixed
-  constants per suite and overridable via `JCODE_MD_FUZZ_SEED`.
+  constants per suite and overridable via `FUSION_CODE_MD_FUZZ_SEED`.
 - **Bounded failure dump:** collect up to 5 failing cases before aborting the
   loop, then report all of them (input document, core output, legacy output)
   in one assertion message. Never fail on only the first case; multiple
@@ -105,13 +105,13 @@ the switchover PR with a fixed-corpus case demonstrating parity.
 
 ```sh
 # CI-equivalent (all levels, default iterations)
-cargo test -p jcode-tui-markdown --lib render_core_adapter
+cargo test -p fusion-code-tui-markdown --lib render_core_adapter
 
 # Deep run (switchover gate; ~80s on an XPS 13)
-JCODE_MD_FUZZ_ITERS=100000 \
-  cargo test -p jcode-tui-markdown --lib render_core_adapter::tests::fuzz
+FUSION_CODE_MD_FUZZ_ITERS=100000 \
+  cargo test -p fusion-code-tui-markdown --lib render_core_adapter::tests::fuzz
 
 # Alternate-seed confirmation
-JCODE_MD_FUZZ_ITERS=100000 JCODE_MD_FUZZ_SEED=20260713 \
-  cargo test -p jcode-tui-markdown --lib render_core_adapter::tests::fuzz
+FUSION_CODE_MD_FUZZ_ITERS=100000 FUSION_CODE_MD_FUZZ_SEED=20260713 \
+  cargo test -p fusion-code-tui-markdown --lib render_core_adapter::tests::fuzz
 ```

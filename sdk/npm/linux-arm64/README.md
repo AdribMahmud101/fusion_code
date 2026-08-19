@@ -1,3 +1,3 @@
-# @1jehuang/jcode-linux-arm64
+# @AdribMahmud101/fusion-code-linux-arm64
 
-Platform runtime used by `@1jehuang/jcode-sdk`. Install the SDK rather than this package directly.
+Platform runtime used by `@AdribMahmud101/fusion-code-sdk`. Install the SDK rather than this package directly.

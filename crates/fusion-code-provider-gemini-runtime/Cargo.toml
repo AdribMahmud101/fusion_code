@@ -1,0 +1,39 @@
+[package]
+name = "fusion-code-provider-gemini-runtime"
+version = "0.1.0"
+edition = "2024"
+description = "Gemini provider runtime (Code Assist OAuth + Developer API key) for fusion_code, kept downstream of fusion-code-base so provider edits do not rebuild the app spine"
+
+[lib]
+name = "fusion_code_provider_gemini_runtime"
+path = "src/lib.rs"
+
+[dependencies]
+anyhow = "1"
+async-trait = "0.1"
+chrono = { version = "0.4", features = ["serde"] }
+# default-features = false: the top-level binary decides heavy optional base
+# features (embeddings/bedrock). Runtime crates must not re-enable them via
+# feature unification, or --no-default-features release targets (e.g. Windows
+# ARM64, which cannot build tract-linalg asm) break.
+fusion-code-base = { path = "../fusion-code-base", default-features = false }
+fusion-code-message-types = { path = "../fusion-code-message-types" }
+fusion-code-provider-core = { path = "../fusion-code-provider-core" }
+fusion-code-provider-gemini = { path = "../fusion-code-provider-gemini" }
+fusion-code-schema-dialect = { path = "../fusion-code-schema-dialect" }
+reqwest = { version = "0.12", default-features = false, features = ["json", "stream", "charset", "http2", "system-proxy", "rustls-tls", "rustls-tls-native-roots"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["sync", "time", "rt"] }
+tokio-stream = "0.1"
+uuid = { version = "1", features = ["v4"] }
+
+[dev-dependencies]
+fusion-code-provider-antigravity = { path = "../fusion-code-provider-antigravity" }
+fusion-code-provider-anthropic = { path = "../fusion-code-provider-anthropic" }
+fusion-code-provider-openai = { path = "../fusion-code-provider-openai" }
+fusion-code-provider-openrouter = { path = "../fusion-code-provider-openrouter" }
+serde = { version = "1", features = ["derive"] }
+# The migrated gemini tests use fusion-code-base's test-env sandbox (lock_test_env).
+fusion-code-base = { path = "../fusion-code-base", default-features = false, features = ["test-support"] }
+tempfile = "3"

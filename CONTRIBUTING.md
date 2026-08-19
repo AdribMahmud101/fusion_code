@@ -1,4 +1,4 @@
-# Contributing to jcode
+# Contributing to fusion_code
 
 Thanks for contributing.
 

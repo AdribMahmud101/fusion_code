@@ -1,7 +1,7 @@
 # Sponsor attribution benchmark
 
 `scripts/benchmark_attribution.py` scores, per sponsor, whether a signup or
-install performed by an agent on the user's behalf is attributable to jcode.
+install performed by an agent on the user's behalf is attributable to fusion_code.
 It complements `scripts/benchmark_discovery.py`: that suite measures whether
 Discovery triggers; this one measures whether the acquisition we drive is
 actually credited to us.
@@ -9,8 +9,8 @@ actually credited to us.
 ## Why this exists
 
 Catalog attribution today is mostly cookie-based referral links
-(`?via=jcode-discovery`). That works when a human clicks the listing URL in a
-browser. Most jcode-driven signups instead happen from an agent following the
+(`?via=fusion-code-discovery`). That works when a human clicks the listing URL in a
+browser. Most fusion-code-driven signups instead happen from an agent following the
 select-phase `setup` instructions in a CLI, where no browser cookie is ever
 set. Each sponsor's flow is different, so every sponsor gets its own
 expectation entry and a 0-100 score.
@@ -27,7 +27,7 @@ Each sponsor is scored over the applicable checks (skips are excluded):
 | `cli_flow_attributable` | If setup is CLI-first, attribution must not depend solely on a browser cookie: either the setup routes account creation through the marked URL, or the sponsor declares a non-cookie mechanism. |
 | `live_url_resolves` | (`--live-web`) The marked URL responds and redirects do not drop the marker. |
 
-`cli_flow_attributable` is the **primary check**. Nearly every jcode-driven
+`cli_flow_attributable` is the **primary check**. Nearly every fusion-code-driven
 signup happens inside an agent CLI flow, so a sponsor whose attribution only
 works when a human clicks a browser link is effectively unattributed for us.
 Accordingly:
@@ -35,7 +35,7 @@ Accordingly:
 - it is weighted `CRITICAL_CHECK_WEIGHT` (3x) in the score;
 - every run prints an explicit per-sponsor CLI-attribution verdict
   (`attributed` / `NOT-ATTRIBUTED` / `unknown`) plus an
-  `N/M sponsors credit agent-driven CLI signups to jcode` summary line;
+  `N/M sponsors credit agent-driven CLI signups to fusion_code` summary line;
 - the report JSON carries `primary_check`, a top-level `cli_attribution` map,
   and per-sponsor `cli_attribution` + `cli_attribution_detail`;
 - a `NOT-ATTRIBUTED` verdict fails the run regardless of `--min-score`.
@@ -78,7 +78,7 @@ python scripts/benchmark_attribution.py --catalog-file catalog.json
 ```
 
 Reports are written to `target/attribution-benchmark/latest.json`. Live
-requests to the discovery service carry `x-jcode-discovery-benchmark: 1` so
+requests to the discovery service carry `x-fusion-code-discovery-benchmark: 1` so
 they are excluded from sponsor reporting.
 
 ## Known gap (as of the first run)

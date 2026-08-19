@@ -1,6 +1,6 @@
-name: JCodeMobile
+name: FusionCodeMobile
 options:
-  bundleIdPrefix: com.jcode
+  bundleIdPrefix: com.fusion_code
   deploymentTarget:
     iOS: "17.0"
   generateEmptyDirectories: true
@@ -11,21 +11,21 @@ settings:
     ENABLE_USER_SCRIPT_SANDBOXING: NO
 
 packages:
-  JCodeKit:
+  FusionCodeKit:
     path: .
 
 targets:
-  JCodeMobile:
+  FusionCodeMobile:
     type: application
     platform: iOS
     sources:
-      - path: Sources/JCodeMobile
+      - path: Sources/FusionCodeMobile
         excludes:
           - "**/.DS_Store"
     settings:
       base:
-        INFOPLIST_FILE: Sources/JCodeMobile/Info.plist
-        PRODUCT_BUNDLE_IDENTIFIER: com.jcode.mobile
+        INFOPLIST_FILE: Sources/FusionCodeMobile/Info.plist
+        PRODUCT_BUNDLE_IDENTIFIER: com.fusion_code.mobile
         MARKETING_VERSION: "2.0.0"
         CURRENT_PROJECT_VERSION: 1
         TARGETED_DEVICE_FAMILY: "1,2"
@@ -33,5 +33,5 @@ targets:
         DEVELOPMENT_TEAM: TAS6ARKDN7
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     dependencies:
-      - package: JCodeKit
-        product: JCodeKit
+      - package: FusionCodeKit
+        product: FusionCodeKit

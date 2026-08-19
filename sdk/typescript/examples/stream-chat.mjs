@@ -2,16 +2,16 @@
  * Streaming chat example.
  *
  * Requires a running bridge:
- *   jcode api-bridge
+ *   fusion_code api-bridge
  *
  * Usage: node examples/stream-chat.mjs "your prompt"
  */
 
-import { JcodeClient } from "../dist/index.js";
+import { Fusion_codeClient } from "../dist/index.js";
 
 const prompt = process.argv.slice(2).join(" ") || "Say hello in five words.";
 
-const client = await JcodeClient.connect({ clientName: "stream-chat-example/0.1" });
+const client = await Fusion_codeClient.connect({ clientName: "stream-chat-example/0.1" });
 console.log(`connected to ${client.server} (${client.capabilities.join(", ")})`);
 
 client.on("harness_error", (frame) => console.error("harness error:", frame.message));

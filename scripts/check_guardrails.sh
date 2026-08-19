@@ -99,7 +99,7 @@ run_gate "wildcard re-export ratchet" python3 scripts/check_wildcard_reexport_bu
 # Not behind --skip-slow: the sweep is a few seconds, and a perf gate that only
 # runs on the slow path is a perf gate that does not run.
 run_gate "desktop2 frame budget (state-space sweep)" \
-    cargo test --profile selfdev -p jcode-desktop2 -j "$JOBS" profile:: -- --test-threads=1
+    cargo test --profile selfdev -p fusion-code-desktop2 -j "$JOBS" profile:: -- --test-threads=1
 
 # Onboarding state-space invariants. The onboarding flow is a graph, and the
 # properties that keep users unstuck (no dead ends, every failure has a recovery
@@ -108,7 +108,7 @@ run_gate "desktop2 frame budget (state-space sweep)" \
 # invariant that nobody could see by reading one screen's code, so this gate is
 # cheap insurance against the whole class.
 run_gate "onboarding state-space invariants" \
-    cargo test --profile selfdev -p jcode-tui -j "$JOBS" onboarding_graph::
+    cargo test --profile selfdev -p fusion-code-tui -j "$JOBS" onboarding_graph::
 
 if $SKIP_SLOW; then
     :

@@ -1,0 +1,159 @@
+[package]
+name = "fusion-code-base"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# Foundational layer of the fusion_code application core: the downward-closed set of
+# modules (provider, auth, config, session, message, memory, telemetry, ...)
+# that the server/tool/agent layer depends on. Split out of `fusion-code-app-core` so
+# the two halves compile as separate rustc units, halving peak compile memory.
+# `fusion-code-app-core` re-exports this crate (`pub use fusion_code_base::*`) so that every
+# existing `crate::<module>` path keeps resolving unchanged.
+
+[lib]
+name = "fusion_code_base"
+path = "src/lib.rs"
+
+[dependencies]
+# Memory allocator (reduces fragmentation for long-running server)
+tikv-jemalloc-ctl = { version = "0.6", optional = true }
+tikv-jemalloc-sys = { version = "0.6", optional = true }
+
+# Async runtime
+tokio = { version = "1", features = ["fs", "io-std", "io-util", "macros", "net", "process", "rt-multi-thread", "signal", "sync", "time"] }
+# Already in the dependency tree via tokio; used for O(1) framing-buffer
+# advancement in the LSP Content-Length reader (zero new external code).
+bytes = "1"
+futures = "0.3"
+async-trait = "0.1"
+
+# HTTP client
+reqwest = { version = "0.12", default-features = false, features = ["json", "stream", "blocking", "charset", "http2", "system-proxy", "rustls-tls", "rustls-tls-native-roots"] }
+tokio-tungstenite = { version = "0.24", default-features = false, features = ["connect", "rustls-tls-native-roots"] }
+
+# Serialization
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
+serde_yaml = "0.9"
+toml = "0.8"
+
+# File operations
+
+# Utilities
+dirs = "5"               # home directory
+anyhow = "1"
+libc = "0.2"             # Unix system calls (flock)
+chrono = { version = "0.4", features = ["serde"] }
+regex = "1"
+rusqlite = { version = "0.32", features = ["bundled"] }
+urlencoding = "2"        # URL encoding for web search
+uuid = { version = "1", features = ["v4", "v5"] }
+proctitle = "0.1"
+
+# Embeddings (local inference) - behind feature flag (163 crates, slow to compile)
+fusion-code-embedding = { path = "../fusion-code-embedding", optional = true }
+fusion-code-gateway-types = { path = "../fusion-code-gateway-types" }
+fusion-code-import-core = { path = "../fusion-code-import-core" }
+fusion-code-logging = { path = "../fusion-code-logging" }
+
+# OAuth
+base64 = "0.22"
+sha2 = "0.10"
+fusion-code-transport = { path = "../fusion-code-transport" }
+rand = "0.9.3"
+hex = "0.4"
+url = "2"
+open = "5"               # Open URLs in browser
+fusion-code-auth-types = { path = "../fusion-code-auth-types" }
+fusion-code-azure-auth = { path = "../fusion-code-azure-auth" }
+fusion-code-agent-runtime = { path = "../fusion-code-agent-runtime" }
+fusion-code-provider-metadata = { path = "../fusion-code-provider-metadata" }
+fusion-code-provider-env = { path = "../fusion-code-provider-env" }
+fusion-code-provider-core = { path = "../fusion-code-provider-core" }
+# default-features=false so this crate's `bedrock` feature (below) controls the
+# AWS SDK stack; the pure model-metadata/credential-detection layer is always on.
+fusion-code-provider-bedrock = { path = "../fusion-code-provider-bedrock", default-features = false }
+fusion-code-provider-antigravity = { path = "../fusion-code-provider-antigravity" }
+fusion-code-provider-copilot = { path = "../fusion-code-provider-copilot" }
+fusion-code-provider-openai = { path = "../fusion-code-provider-openai" }
+fusion-code-provider-openrouter = { path = "../fusion-code-provider-openrouter" }
+fusion-code-provider-gemini = { path = "../fusion-code-provider-gemini" }
+# NOTE: this foundation layer intentionally does NOT depend on any `fusion-code-tui-*`
+# crate. The two pure-data/string symbols it used to reach for (`ResumeTarget`,
+# `reasoning_line_markup`) were moved to `fusion-code-session-types` and
+# `fusion-code-render-core` respectively, so the layering inversion (foundation
+# depending on presentation) is gone.
+fusion-code-render-core = { path = "../fusion-code-render-core" }
+fusion-code-terminal-launch = { path = "../fusion-code-terminal-launch" }
+fusion-code-terminal-image = { path = "../fusion-code-terminal-image" }
+fusion-code-telemetry-core = { path = "../fusion-code-telemetry-core" }
+fusion-code-usage-types = { path = "../fusion-code-usage-types" }
+
+# Streaming
+
+# Terminal I/O (event stream for interactive auth/secret prompts). NOTE: the
+# heavier presentation deps (ratatui widgets, arboard clipboard) were dropped
+# from this foundation layer; they are unused here and live only in `fusion-code-tui`.
+crossterm = { version = "0.29", features = ["event-stream"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }  # Only PNG/JPEG (skip avif/rav1e, exr, gif, tiff, etc)
+
+# NOTE: PDF text extraction (fusion-code-pdf) lives in the upper fusion-code-app-core crate
+# (tool/read.rs), not here.
+fusion-code-background-types = { path = "../fusion-code-background-types" }
+fusion-code-batch-types = { path = "../fusion-code-batch-types" }
+fusion-code-build-meta = { path = "../fusion-code-build-meta" }
+fusion-code-compaction-core = { path = "../fusion-code-compaction-core" }
+fusion-code-config-types = { path = "../fusion-code-config-types" }
+fusion-code-core = { path = "../fusion-code-core" }
+fusion-code-memory-types = { path = "../fusion-code-memory-types" }
+fusion-code-message-types = { path = "../fusion-code-message-types" }
+fusion-code-plan = { path = "../fusion-code-plan" }
+fusion-code-protocol = { path = "../fusion-code-protocol" }
+fusion-code-session-types = { path = "../fusion-code-session-types" }
+fusion-code-storage = { path = "../fusion-code-storage" }
+fusion-code-task-types = { path = "../fusion-code-task-types" }
+fusion-code-tool-core = { path = "../fusion-code-tool-core" }
+fusion-code-tool-types = { path = "../fusion-code-tool-types" }
+fusion-code-side-panel-types = { path = "../fusion-code-side-panel-types" }
+
+# Gzip decoding (used by provider import/helpers)
+tempfile = "3"
+qrcode = { version = "0.14.1", default-features = false }
+
+[features]
+default = ["embeddings", "bedrock"]
+# Compiles the in-crate test helpers (storage::lock_test_env,
+# auth::test_sandbox, bus::reset_models_updated_publish_state_for_tests, ...) as
+# `pub` so downstream crates' test targets can reach them. Enabled as a
+# dev-dependency feature by fusion-code-app-core / fusion_code / etc.; never in normal
+# (non-test) builds.
+test-support = []
+jemalloc = [
+    "dep:tikv-jemalloc-ctl",
+    "dep:tikv-jemalloc-sys",
+    "tikv-jemalloc-ctl/stats",
+]
+jemalloc-prof = [
+    "jemalloc",
+    "tikv-jemalloc-ctl/profiling",
+]
+embeddings = ["dep:fusion-code-embedding"]
+# Live AWS Bedrock support (the ~20-crate AWS SDK stack) lives in
+# fusion-code-provider-bedrock (aws-sdk); forward there. Without it the Bedrock
+# provider still compiles but live calls return an explanatory error.
+bedrock = ["fusion-code-provider-bedrock/aws-sdk"]
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_System_Power", "Win32_System_Threading"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+global-hotkey = "0.7"
+
+[dev-dependencies]
+# Dev-only cycle (cargo permits dev-dependencies on dependents): base's
+# MultiProvider routing tests exercise the real OpenRouter/OpenAI-compatible
+# runtime through the composition-root registry, exactly like the binary.
+fusion-code-provider-openrouter-runtime = { path = "../fusion-code-provider-openrouter-runtime" }
+# Paused-time (auto-advancing virtual clock) tests for the background stall watchdog.
+tokio = { version = "1", features = ["test-util"] }

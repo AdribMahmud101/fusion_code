@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   update:
-    if: github.repository == '1jehuang/jcode'
+    if: github.repository == '1jehuang/fusion_code'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

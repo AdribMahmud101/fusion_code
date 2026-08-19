@@ -5,9 +5,9 @@ Audit self-dev reload recovery handoffs.
 This is a read-only diagnostic helper for bugs where `selfdev reload` restarts the
 server but not every interrupted session continues. It correlates three sources:
 
-  1. ~/.jcode/reload-recovery/*.json durable recovery intent records
-  2. ~/.jcode/logs/jcode-*.log recovery lifecycle messages
-  3. ~/.jcode/sessions/<session>.json coarse transcript markers
+  1. ~/.fusion_code/reload-recovery/*.json durable recovery intent records
+  2. ~/.fusion_code/logs/fusion-code-*.log recovery lifecycle messages
+  3. ~/.fusion_code/sessions/<session>.json coarse transcript markers
 
 The important invariant this helps check is:
 
@@ -188,12 +188,12 @@ class IntentRecord:
         return data
 
 
-def jcode_home() -> pathlib.Path:
-    return pathlib.Path(os.environ.get("JCODE_HOME", pathlib.Path.home() / ".jcode"))
+def fusion_code_home() -> pathlib.Path:
+    return pathlib.Path(os.environ.get("FUSION_CODE_HOME", pathlib.Path.home() / ".fusion_code"))
 
 
 def log_files(log_dir: pathlib.Path, max_log_files: int) -> list[pathlib.Path]:
-    files = sorted(log_dir.glob("jcode-*.log"), key=lambda p: p.stat().st_mtime, reverse=True)
+    files = sorted(log_dir.glob("fusion-code-*.log"), key=lambda p: p.stat().st_mtime, reverse=True)
     return list(reversed(files[:max_log_files]))
 
 
@@ -413,7 +413,7 @@ def parse_logs(files: list[pathlib.Path]) -> tuple[dict[tuple[str, str], IntentR
 
 
 def parse_trace_files(records: dict[tuple[str, str], IntentRecord], trace_dir: pathlib.Path) -> None:
-    """Merge structured ~/.jcode/reload-traces/*.jsonl lifecycle events."""
+    """Merge structured ~/.fusion_code/reload-traces/*.jsonl lifecycle events."""
     phase_to_kind = {
         "intent_attached_to_history": "attached",
         "intent_delivered": "delivered",
@@ -596,10 +596,10 @@ def render_table(records: list[IntentRecord], hidden_sends: list[Event], show_li
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Audit self-dev reload recovery handoffs")
-    parser.add_argument("--home", type=pathlib.Path, default=jcode_home(), help="JCODE_HOME path")
+    parser.add_argument("--home", type=pathlib.Path, default=fusion_code_home(), help="FUSION_CODE_HOME path")
     parser.add_argument("--reload-id", type=str, help="Only show one reload id")
     parser.add_argument("--session", type=str, help="Only show one session id")
-    parser.add_argument("--max-log-files", type=int, default=3, help="Newest jcode logs to scan")
+    parser.add_argument("--max-log-files", type=int, default=3, help="Newest fusion_code logs to scan")
     parser.add_argument("--show-lines", action="store_true", help="Show matching source log lines")
     parser.add_argument("--json", action="store_true", help="Emit JSON")
     args = parser.parse_args()

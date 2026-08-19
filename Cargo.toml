@@ -1,5 +1,5 @@
 [package]
-name = "jcode"
+name = "fusion_code"
 version = "0.77.1"
 description = "Possibly the greatest coding agent ever built — blazing-fast TUI, multi-model, swarm coordination, 30+ tools"
 edition = "2024"
@@ -8,100 +8,100 @@ autobins = false
 [workspace]
 members = [
     ".",
-    "crates/jcode-agent-runtime",
-    "crates/jcode-app-core",
-    "crates/jcode-base",
-    "crates/jcode-tui",
-    "crates/jcode-build-meta",
-    "crates/jcode-ambient-types",
-    "crates/jcode-auth-types",
-    "crates/jcode-embedding",
-    "crates/jcode-gateway-types",
-    "crates/jcode-import-core",
-    "crates/jcode-pdf",
-    "crates/jcode-logging",
-    "crates/jcode-background-types",
-    "crates/jcode-batch-types",
-    "crates/jcode-build-support",
-    "crates/jcode-compaction-core",
-    "crates/jcode-config-types",
-    "crates/jcode-command-risk",
-    "crates/jcode-core",
-    "crates/jcode-fuzzy",
-    "crates/jcode-harness-api",
-    "crates/jcode-harness-api-server",
-    "crates/jcode-sdk",
-    "crates/jcode-desktop2",
-    "crates/jcode-memory-types",
-    "crates/jcode-message-types",
-    "crates/jcode-overnight-core",
-    "crates/jcode-plan",
-    "crates/jcode-productivity-core",
-    "crates/jcode-swarm-core",
-    "crates/jcode-protocol",
-    "crates/jcode-selfdev-types",
-    "crates/jcode-session-types",
-    "crates/jcode-setup-hints",
-    "crates/jcode-storage",
-    "crates/jcode-side-panel-types",
-    "crates/jcode-azure-auth",
-    "crates/jcode-notify-email",
-    "crates/jcode-provider-metadata",
-    "crates/jcode-provider-env",
-    "crates/jcode-provider-core",
-    "crates/jcode-schema-dialect",
-    "crates/jcode-provider-bedrock",
-    "crates/jcode-provider-anthropic",
-    "crates/jcode-provider-antigravity",
-    "crates/jcode-provider-copilot",
-    "crates/jcode-provider-openrouter",
-    "crates/jcode-provider-deepinfra",
-    "crates/jcode-provider-openai",
-    "crates/jcode-provider-gemini",
-    "crates/jcode-provider-gemini-runtime",
-    "crates/jcode-provider-cursor-runtime",
-    "crates/jcode-provider-antigravity-runtime",
-    "crates/jcode-provider-copilot-runtime",
-    "crates/jcode-provider-claude-cli-runtime",
-    "crates/jcode-provider-openrouter-runtime",
-    "crates/jcode-provider-deepinfra-runtime",
-    "crates/jcode-provider-anthropic-runtime",
-    "crates/jcode-provider-openai-runtime",
-    "crates/jcode-provider-grok-build-runtime",
-    "crates/jcode-provider-doctor",
-    "crates/jcode-tui-markdown",
-    "crates/jcode-tui-messages",
-    "crates/jcode-usage-types",
-    "crates/jcode-tui-core",
-    "crates/jcode-tui-mermaid",
-    "crates/jcode-task-types",
-    "crates/jcode-transport",
-    "crates/jcode-tool-core",
-    "crates/jcode-tool-types",
-    "crates/jcode-repo-map",
-    "crates/jcode-tui-account-picker",
-    "crates/jcode-tui-anim",
-    "crates/jcode-tui-render",
-    "crates/jcode-tui-visual-debug",
-    "crates/jcode-tui-session-picker",
-    "crates/jcode-tui-style",
-    "crates/jcode-tui-permissions",
-    "crates/jcode-tui-tool-display",
-    "crates/jcode-tui-usage-overlay",
-    "crates/jcode-update-core",
-    "crates/jcode-terminal-launch",
-    "crates/jcode-terminal-image",
-    "crates/jcode-telemetry-core",
-    "crates/jcode-tui-workspace",
-    "crates/jcode-render-core",
+    "crates/fusion-code-agent-runtime",
+    "crates/fusion-code-app-core",
+    "crates/fusion-code-base",
+    "crates/fusion-code-tui",
+    "crates/fusion-code-build-meta",
+    "crates/fusion-code-ambient-types",
+    "crates/fusion-code-auth-types",
+    "crates/fusion-code-embedding",
+    "crates/fusion-code-gateway-types",
+    "crates/fusion-code-import-core",
+    "crates/fusion-code-pdf",
+    "crates/fusion-code-logging",
+    "crates/fusion-code-background-types",
+    "crates/fusion-code-batch-types",
+    "crates/fusion-code-build-support",
+    "crates/fusion-code-compaction-core",
+    "crates/fusion-code-config-types",
+    "crates/fusion-code-command-risk",
+    "crates/fusion-code-core",
+    "crates/fusion-code-fuzzy",
+    "crates/fusion-code-harness-api",
+    "crates/fusion-code-harness-api-server",
+    "crates/fusion-code-sdk",
+    "crates/fusion-code-desktop2",
+    "crates/fusion-code-memory-types",
+    "crates/fusion-code-message-types",
+    "crates/fusion-code-overnight-core",
+    "crates/fusion-code-plan",
+    "crates/fusion-code-productivity-core",
+    "crates/fusion-code-swarm-core",
+    "crates/fusion-code-protocol",
+    "crates/fusion-code-selfdev-types",
+    "crates/fusion-code-session-types",
+    "crates/fusion-code-setup-hints",
+    "crates/fusion-code-storage",
+    "crates/fusion-code-side-panel-types",
+    "crates/fusion-code-azure-auth",
+    "crates/fusion-code-notify-email",
+    "crates/fusion-code-provider-metadata",
+    "crates/fusion-code-provider-env",
+    "crates/fusion-code-provider-core",
+    "crates/fusion-code-schema-dialect",
+    "crates/fusion-code-provider-bedrock",
+    "crates/fusion-code-provider-anthropic",
+    "crates/fusion-code-provider-antigravity",
+    "crates/fusion-code-provider-copilot",
+    "crates/fusion-code-provider-openrouter",
+    "crates/fusion-code-provider-deepinfra",
+    "crates/fusion-code-provider-openai",
+    "crates/fusion-code-provider-gemini",
+    "crates/fusion-code-provider-gemini-runtime",
+    "crates/fusion-code-provider-cursor-runtime",
+    "crates/fusion-code-provider-antigravity-runtime",
+    "crates/fusion-code-provider-copilot-runtime",
+    "crates/fusion-code-provider-claude-cli-runtime",
+    "crates/fusion-code-provider-openrouter-runtime",
+    "crates/fusion-code-provider-deepinfra-runtime",
+    "crates/fusion-code-provider-anthropic-runtime",
+    "crates/fusion-code-provider-openai-runtime",
+    "crates/fusion-code-provider-grok-build-runtime",
+    "crates/fusion-code-provider-doctor",
+    "crates/fusion-code-tui-markdown",
+    "crates/fusion-code-tui-messages",
+    "crates/fusion-code-usage-types",
+    "crates/fusion-code-tui-core",
+    "crates/fusion-code-tui-mermaid",
+    "crates/fusion-code-task-types",
+    "crates/fusion-code-transport",
+    "crates/fusion-code-tool-core",
+    "crates/fusion-code-tool-types",
+    "crates/fusion-code-repo-map",
+    "crates/fusion-code-tui-account-picker",
+    "crates/fusion-code-tui-anim",
+    "crates/fusion-code-tui-render",
+    "crates/fusion-code-tui-visual-debug",
+    "crates/fusion-code-tui-session-picker",
+    "crates/fusion-code-tui-style",
+    "crates/fusion-code-tui-permissions",
+    "crates/fusion-code-tui-tool-display",
+    "crates/fusion-code-tui-usage-overlay",
+    "crates/fusion-code-update-core",
+    "crates/fusion-code-terminal-launch",
+    "crates/fusion-code-terminal-image",
+    "crates/fusion-code-telemetry-core",
+    "crates/fusion-code-tui-workspace",
+    "crates/fusion-code-render-core",
 ]
 
 [lib]
-name = "jcode"
+name = "fusion_code"
 path = "src/lib.rs"
 
 [[bin]]
-name = "jcode"
+name = "fusion_code"
 path = "src/main.rs"
 
 [[bin]]
@@ -109,7 +109,7 @@ name = "test_api"
 path = "src/bin/test_api.rs"
 
 [[bin]]
-name = "jcode-harness"
+name = "fusion-code-harness"
 path = "src/bin/harness.rs"
 
 [[bin]]
@@ -168,8 +168,8 @@ chrono = { version = "0.4", features = ["serde"] }
 sha2 = "0.10"
 hex = "0.4"
 open = "5"               # Open URLs in browser
-jcode-tui-style = { path = "crates/jcode-tui-style" }
-jcode-tui-session-picker = { path = "crates/jcode-tui-session-picker", features = ["serde"] }
+fusion-code-tui-style = { path = "crates/fusion-code-tui-style" }
+fusion-code-tui-session-picker = { path = "crates/fusion-code-tui-session-picker", features = ["serde"] }
 
 # Streaming
 tokio-stream = "0.1"
@@ -181,33 +181,33 @@ crossterm = { version = "0.29", features = ["event-stream"] }
 # Markdown & syntax highlighting
 
 # PDF parsing (behind feature flag)
-jcode-build-meta = { path = "crates/jcode-build-meta" }
+fusion-code-build-meta = { path = "crates/fusion-code-build-meta" }
 # Tiny leaf helpers (console/env/fs/id) used directly by the cli layer.
 # Presentation layer: the terminal UI (`tui`) + offline replay (`video_export`),
 # compiled as a separate rustc unit. It re-exports the application core
-# (`jcode-app-core`, which re-exports `jcode-base`), so the root crate (cli +
-# bin) re-exports everything via `pub use jcode_tui::*`. default-features=false
+# (`fusion-code-app-core`, which re-exports `fusion-code-base`), so the root crate (cli +
+# bin) re-exports everything via `pub use fusion_code_tui::*`. default-features=false
 # so the root feature set fully controls the downstream features (see
 # [features]).
-jcode-tui = { path = "crates/jcode-tui", default-features = false }
-# `jcode provider-doctor` / provider diagnostics; sits downstream of jcode-base
+fusion-code-tui = { path = "crates/fusion-code-tui", default-features = false }
+# `fusion_code provider-doctor` / provider diagnostics; sits downstream of fusion-code-base
 # so doctor edits do not rebuild the base -> app-core -> tui spine.
-jcode-provider-doctor = { path = "crates/jcode-provider-doctor" }
-# Gemini provider runtime; sits downstream of jcode-base so gemini edits do
+fusion-code-provider-doctor = { path = "crates/fusion-code-provider-doctor" }
+# Gemini provider runtime; sits downstream of fusion-code-base so gemini edits do
 # not rebuild the base -> app-core -> tui spine. Registered with the external
 # provider registry at startup (src/cli/startup.rs).
-jcode-provider-gemini-runtime = { path = "crates/jcode-provider-gemini-runtime" }
-jcode-provider-cursor-runtime = { path = "crates/jcode-provider-cursor-runtime" }
-jcode-provider-antigravity-runtime = { path = "crates/jcode-provider-antigravity-runtime" }
-jcode-provider-copilot-runtime = { path = "crates/jcode-provider-copilot-runtime" }
-jcode-provider-claude-cli-runtime = { path = "crates/jcode-provider-claude-cli-runtime" }
-jcode-provider-openrouter-runtime = { path = "crates/jcode-provider-openrouter-runtime" }
-jcode-provider-deepinfra = { path = "crates/jcode-provider-deepinfra" }
-jcode-provider-deepinfra-runtime = { path = "crates/jcode-provider-deepinfra-runtime" }
-jcode-provider-anthropic-runtime = { path = "crates/jcode-provider-anthropic-runtime" }
-jcode-provider-openai-runtime = { path = "crates/jcode-provider-openai-runtime" }
-jcode-provider-grok-build-runtime = { path = "crates/jcode-provider-grok-build-runtime" }
-jcode-selfdev-types = { path = "crates/jcode-selfdev-types" }
+fusion-code-provider-gemini-runtime = { path = "crates/fusion-code-provider-gemini-runtime" }
+fusion-code-provider-cursor-runtime = { path = "crates/fusion-code-provider-cursor-runtime" }
+fusion-code-provider-antigravity-runtime = { path = "crates/fusion-code-provider-antigravity-runtime" }
+fusion-code-provider-copilot-runtime = { path = "crates/fusion-code-provider-copilot-runtime" }
+fusion-code-provider-claude-cli-runtime = { path = "crates/fusion-code-provider-claude-cli-runtime" }
+fusion-code-provider-openrouter-runtime = { path = "crates/fusion-code-provider-openrouter-runtime" }
+fusion-code-provider-deepinfra = { path = "crates/fusion-code-provider-deepinfra" }
+fusion-code-provider-deepinfra-runtime = { path = "crates/fusion-code-provider-deepinfra-runtime" }
+fusion-code-provider-anthropic-runtime = { path = "crates/fusion-code-provider-anthropic-runtime" }
+fusion-code-provider-openai-runtime = { path = "crates/fusion-code-provider-openai-runtime" }
+fusion-code-provider-grok-build-runtime = { path = "crates/fusion-code-provider-grok-build-runtime" }
+fusion-code-selfdev-types = { path = "crates/fusion-code-selfdev-types" }
 
 # Archive extraction (for auto-update)
 tempfile = "3"
@@ -215,39 +215,39 @@ tempfile = "3"
 [features]
 # Include local ONNX/tokenizer embeddings in default builds so memory recall,
 # semantic retrieval, and embedding-backed features work out of the box.
-# Use `JCODE_DEV_FEATURE_PROFILE=minimal` for compile-speed probes that need
+# Use `FUSION_CODE_DEV_FEATURE_PROFILE=minimal` for compile-speed probes that need
 # to skip optional default feature stacks.
 default = ["pdf", "embeddings", "bedrock"]
-dev-bins = ["jcode-tui/dev-bins"]
+dev-bins = ["fusion-code-tui/dev-bins"]
 jemalloc = [
     "dep:tikv-jemallocator",
     "tikv-jemallocator/stats",
-    "jcode-tui/jemalloc",
+    "fusion-code-tui/jemalloc",
 ]
 jemalloc-prof = [
     "jemalloc",
     "tikv-jemallocator/profiling",
-    "jcode-tui/jemalloc-prof",
+    "fusion-code-tui/jemalloc-prof",
 ]
-# Local embeddings and PDF extraction live in jcode-base / jcode-app-core;
+# Local embeddings and PDF extraction live in fusion-code-base / fusion-code-app-core;
 # these features just forward down the stack.
-embeddings = ["jcode-tui/embeddings"]
-# Live AWS Bedrock support (the AWS SDK stack) lives in jcode-provider-bedrock;
-# forwards down through jcode-tui -> jcode-app-core -> jcode-base.
-bedrock = ["jcode-tui/bedrock"]
+embeddings = ["fusion-code-tui/embeddings"]
+# Live AWS Bedrock support (the AWS SDK stack) lives in fusion-code-provider-bedrock;
+# forwards down through fusion-code-tui -> fusion-code-app-core -> fusion-code-base.
+bedrock = ["fusion-code-tui/bedrock"]
 # Internal release feature: build a supported OpenSSL inside the CentOS 7
 # compatibility image while preserving the glibc 2.17 runtime baseline.
-linux-compat-vendored-openssl = ["jcode-tui/linux-compat-vendored-openssl"]
-mmdr-size-api = ["jcode-tui/mmdr-size-api"]
-pdf = ["jcode-tui/pdf"]
+linux-compat-vendored-openssl = ["fusion-code-tui/linux-compat-vendored-openssl"]
+mmdr-size-api = ["fusion-code-tui/mmdr-size-api"]
+pdf = ["fusion-code-tui/pdf"]
 
-# The harness API bridge ships inside the released binary as `jcode api-bridge`.
+# The harness API bridge ships inside the released binary as `fusion_code api-bridge`.
 # SDK users must not need a Rust toolchain to reach the API: requiring
-# `cargo run -p jcode-harness-api-server` made the TypeScript SDK unusable for
-# anyone who installed jcode from a release artifact. Unix-only because the
+# `cargo run -p fusion-code-harness-api-server` made the TypeScript SDK unusable for
+# anyone who installed fusion_code from a release artifact. Unix-only because the
 # bridge listens on a Unix socket.
 [target.'cfg(unix)'.dependencies]
-jcode-harness-api-server = { path = "crates/jcode-harness-api-server" }
+fusion-code-harness-api-server = { path = "crates/fusion-code-harness-api-server" }
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_System_Threading"] }
@@ -320,13 +320,13 @@ opt-level = 0
 # dev/selfdev rebuilds, since it only recompiles when the animation code itself
 # changes. The "*" glob above sets the default for dependencies; these explicit
 # package entries take precedence for this one crate in each profile.
-[profile.dev.package."jcode-tui-anim"]
+[profile.dev.package."fusion-code-tui-anim"]
 opt-level = 3
 
-[profile.selfdev.package."jcode-tui-anim"]
+[profile.selfdev.package."fusion-code-tui-anim"]
 opt-level = 3
 
-[profile.test.package."jcode-tui-anim"]
+[profile.test.package."fusion-code-tui-anim"]
 opt-level = 3
 
 # The fuzzy matcher runs a char-level DP over every picker entry on every
@@ -334,16 +334,16 @@ opt-level = 3
 # kernels above, it is small, pure, dependency-free code that rarely changes,
 # so keeping it fully optimized in dev/selfdev builds costs one compile and
 # removes visible input lag in unoptimized builds.
-[profile.dev.package."jcode-fuzzy"]
+[profile.dev.package."fusion-code-fuzzy"]
 opt-level = 3
 
-[profile.selfdev.package."jcode-fuzzy"]
+[profile.selfdev.package."fusion-code-fuzzy"]
 opt-level = 3
 
-[profile.test.package."jcode-fuzzy"]
+[profile.test.package."fusion-code-fuzzy"]
 opt-level = 3
 
-[profile.release.package."jcode-fuzzy"]
+[profile.release.package."fusion-code-fuzzy"]
 opt-level = 3
 
 # Keep the terminal render stack optimized even in dev/selfdev/test builds.
@@ -355,7 +355,7 @@ opt-level = 3
 # full frame to ~12ms p50 / 21ms p95, which reads as input-line lag while
 # streaming saturates the redraw loop. These are stable third-party crates
 # that almost never recompile, so pinning them is a one-time compile cost
-# (same rationale as jcode-tui-anim above).
+# (same rationale as fusion-code-tui-anim above).
 [profile.dev.package.ratatui]
 opt-level = 3
 [profile.selfdev.package.ratatui]
@@ -433,9 +433,9 @@ opt-level = 3
 # scrolling real (emoji/markdown-heavy) transcripts janky in dev/selfdev builds
 # even though the production release build was smooth. These are stable
 # third-party crates that almost never recompile, so pinning them to opt-level =
-# 3 costs a one-time compile and is then reused across every iterative jcode
-# rebuild (same rationale as jcode-tui-anim above). It does NOT slow down
-# recompiles of jcode's own crates.
+# 3 costs a one-time compile and is then reused across every iterative fusion_code
+# rebuild (same rationale as fusion-code-tui-anim above). It does NOT slow down
+# recompiles of fusion_code's own crates.
 [profile.dev.package.cosmic-text]
 opt-level = 3
 [profile.selfdev.package.cosmic-text]
@@ -483,7 +483,7 @@ opt-level = 3
 # Inline transcript images decode (png/zune-jpeg/fdeflate/miniz_oxide), resize
 # (image), and base64-encode (kitty transmit) at draw time; at opt-level 0 a
 # single screenshot costs 100-200ms per decode/resize, which reads as input
-# lag. These are pure pixel crates with no jcode logic, so optimizing them
+# lag. These are pure pixel crates with no fusion_code logic, so optimizing them
 # does not hurt rebuild times for our own code.
 [profile.dev.package.image]
 opt-level = 3
@@ -547,7 +547,7 @@ opt-level = 3
 # streaming visibly laggy in selfdev builds while the same code was smooth at
 # opt-level 3. These are stable third-party crates that almost never
 # recompile, so pinning them costs one compile and does not slow rebuilds of
-# jcode's own crates (same rationale as the ratatui/cosmic-text pins above).
+# fusion_code's own crates (same rationale as the ratatui/cosmic-text pins above).
 [profile.dev.package.vello]
 opt-level = 3
 [profile.selfdev.package.vello]
@@ -785,12 +785,12 @@ codegen-units = 256
 async-stream = "0.3"
 # Used by tests/context_window_matrix.rs to assert the shared context-window
 # resolution invariants directly, without going through a live provider.
-jcode-provider-core = { path = "crates/jcode-provider-core" }
+fusion-code-provider-core = { path = "crates/fusion-code-provider-core" }
 # Enables the downstream test-support helpers (storage::lock_test_env,
 # auth::test_sandbox, bus::reset_models_updated_publish_state_for_tests, the
 # ExternalAuthReviewCandidate read accessors) for the root crate's own cli test
 # target. Feature unification applies this only to test/bench/example builds,
 # never to a normal `cargo build`/release binary.
-jcode-tui = { path = "crates/jcode-tui", default-features = false, features = ["test-support"] }
+fusion-code-tui = { path = "crates/fusion-code-tui", default-features = false, features = ["test-support"] }
 
 [build-dependencies]

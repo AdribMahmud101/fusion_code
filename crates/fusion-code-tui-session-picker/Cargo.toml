@@ -1,0 +1,15 @@
+[package]
+name = "fusion-code-tui-session-picker"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+chrono = { version = "0.4", features = ["serde"] }
+fusion-code-message-types = { path = "../fusion-code-message-types" }
+fusion-code-session-types = { path = "../fusion-code-session-types" }
+serde = { version = "1", features = ["derive"], optional = true }
+
+[features]
+default = []
+serde = ["dep:serde"]

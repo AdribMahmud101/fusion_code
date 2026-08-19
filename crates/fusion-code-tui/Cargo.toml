@@ -1,0 +1,116 @@
+[package]
+name = "fusion-code-tui"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# Presentation layer for fusion_code: the terminal UI (`tui`) and the offline replay
+# `video_export`, extracted out of the monolithic root `fusion_code` crate so they
+# compile as a separate rustc unit. This crate builds on top of the application
+# core (`fusion-code-app-core`) and re-exports it via `pub use fusion_code_app_core::*`, so
+# every existing `crate::<module>` path (e.g. `crate::config`, `crate::server`)
+# keeps resolving unchanged across the tui code that was moved here. The root
+# `fusion_code` crate (cli + bin) in turn re-exports this crate via
+# `pub use fusion_code_tui::*`.
+
+[lib]
+name = "fusion_code_tui"
+path = "src/lib.rs"
+
+[dependencies]
+# Application core (server, agent, provider, auth, session, tool, config, ...).
+# Re-exported via `pub use fusion_code_app_core::*` in lib.rs. default-features=false
+# so this crate (and ultimately the root crate) controls app-core's features.
+fusion-code-app-core = { path = "../fusion-code-app-core", default-features = false }
+
+# Pure math kernels for the idle animations (3D samplers, glyph chooser,
+# HSV->RGB). Pinned to opt-level = 3 in all profiles via workspace Cargo.toml so
+# the hot trig loops stay optimized even in debug/selfdev builds.
+fusion-code-tui-anim = { path = "../fusion-code-tui-anim" }
+
+# Async runtime
+tokio = { version = "1", features = ["fs", "io-std", "io-util", "macros", "net", "process", "rt-multi-thread", "signal", "sync", "time"] }
+futures = "0.3"
+async-trait = "0.1"
+
+# Serialization
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
+
+# Utilities
+anyhow = "1"
+libc = "0.2"
+chrono = { version = "0.4", features = ["serde"] }
+regex = "1"
+dirs = "5"
+similar = "2"
+tempfile = "3"
+open = "5"
+
+# OAuth / hashing helpers used by the login + account UI
+base64 = "0.22"
+sha2 = "0.10"
+rand = "0.9.3"
+hex = "0.4"
+url = "2"
+urlencoding = "2"
+
+# TUI
+ratatui = "0.30"
+crossterm = { version = "0.29", features = ["event-stream"] }
+arboard = "3"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+unicode-width = "0.2"
+
+# Presentation-layer workspace crates
+fusion-code-build-meta = { path = "../fusion-code-build-meta" }
+fusion-code-logging = { path = "../fusion-code-logging" }
+fusion-code-core = { path = "../fusion-code-core" }
+fusion-code-fuzzy = { path = "../fusion-code-fuzzy" }
+fusion-code-config-types = { path = "../fusion-code-config-types" }
+fusion-code-selfdev-types = { path = "../fusion-code-selfdev-types" }
+fusion-code-session-types = { path = "../fusion-code-session-types" }
+fusion-code-provider-core = { path = "../fusion-code-provider-core" }
+fusion-code-tui-markdown = { path = "../fusion-code-tui-markdown" }
+fusion-code-tui-messages = { path = "../fusion-code-tui-messages" }
+fusion-code-tui-core = { path = "../fusion-code-tui-core" }
+fusion-code-tui-mermaid = { path = "../fusion-code-tui-mermaid" }
+fusion-code-tui-account-picker = { path = "../fusion-code-tui-account-picker" }
+fusion-code-tui-render = { path = "../fusion-code-tui-render" }
+fusion-code-tui-visual-debug = { path = "../fusion-code-tui-visual-debug" }
+fusion-code-tui-session-picker = { path = "../fusion-code-tui-session-picker", features = ["serde"] }
+fusion-code-tui-style = { path = "../fusion-code-tui-style" }
+terminal-colorsaurus = "1.0"
+fusion-code-tui-permissions = { path = "../fusion-code-tui-permissions" }
+fusion-code-tui-tool-display = { path = "../fusion-code-tui-tool-display" }
+fusion-code-tui-usage-overlay = { path = "../fusion-code-tui-usage-overlay" }
+fusion-code-terminal-image = { path = "../fusion-code-terminal-image" }
+fusion-code-productivity-core = { path = "../fusion-code-productivity-core" }
+fusion-code-tui-workspace = { path = "../fusion-code-tui-workspace" }
+
+[features]
+default = ["pdf", "embeddings", "bedrock"]
+# Exposes bench-only debug helpers (e.g. debug_copy_selection_text_for_bench)
+# consumed by the dev `tui_bench` binary in the root crate.
+dev-bins = []
+# Forwarded to app-core (and onward to fusion-code-base) so the root crate's feature
+# set fully controls the optional stacks.
+jemalloc = ["fusion-code-app-core/jemalloc"]
+jemalloc-prof = ["fusion-code-app-core/jemalloc-prof"]
+embeddings = ["fusion-code-app-core/embeddings"]
+pdf = ["fusion-code-app-core/pdf"]
+bedrock = ["fusion-code-app-core/bedrock"]
+linux-compat-vendored-openssl = ["fusion-code-app-core/linux-compat-vendored-openssl"]
+mmdr-size-api = ["fusion-code-tui-mermaid/mmdr-size-api"]
+# Forwards the application core's `test-support` feature (and onward to
+# fusion-code-base) so downstream crates' test targets can reach the whole stack's
+# test helpers. Never enabled in normal (non-test) builds.
+test-support = ["fusion-code-app-core/test-support"]
+
+[dev-dependencies]
+# Enables the downstream test-support helpers for *this* crate's own test
+# target. Feature unification applies this only to test/bench/example builds.
+fusion-code-app-core = { path = "../fusion-code-app-core", default-features = false, features = ["test-support"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+global-hotkey = "0.7"

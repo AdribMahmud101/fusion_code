@@ -1,8 +1,8 @@
-# jcode Telemetry
+# fusion_code Telemetry
 
-jcode collects **anonymous, minimal usage statistics** to help understand how many people use jcode, what providers/models are popular, whether onboarding works, which feature families are used, how often sessions succeed, and whether performance/regressions are improving. This data helps prioritize development. Ordinary telemetry does **not** contain prompts, source code, model responses, or conversation transcripts.
+fusion_code collects **anonymous, minimal usage statistics** to help understand how many people use fusion_code, what providers/models are popular, whether onboarding works, which feature families are used, how often sessions succeed, and whether performance/regressions are improving. This data helps prioritize development. Ordinary telemetry does **not** contain prompts, source code, model responses, or conversation transcripts.
 
-Jcode also offers a separate, optional transcript-sharing program. It is off by
+Fusion_code also offers a separate, optional transcript-sharing program. It is off by
 default and requires choosing **Share full transcripts** in the telemetry
 settings. This consent is independent of ordinary usage telemetry and is
 versioned so an older preference cannot silently opt a user into a newly
@@ -12,12 +12,12 @@ introduced content program.
 
 When transcript sharing is explicitly enabled, one upload is queued when a
 non-empty session closes or crashes. The upload contains the complete structured
-conversation: user prompts, model responses and reasoning retained by Jcode,
+conversation: user prompts, model responses and reasoning retained by Fusion_code,
 source code present in messages, tool names and inputs, and tool results. Images
-remain represented by their transcript content-block metadata; Jcode does not
+remain represented by their transcript content-block metadata; Fusion_code does not
 add local files that were not already present in the conversation.
 
-Before upload, Jcode recursively replaces likely credentials with
+Before upload, Fusion_code recursively replaces likely credentials with
 `[REDACTED_SECRET]`. This covers sensitive JSON fields (API keys, tokens,
 passwords, authorization headers, cookies, private keys, and client secrets),
 known provider-token formats, bearer tokens, JWTs, AWS access-key IDs, private
@@ -43,7 +43,7 @@ quality evaluation. Transcript data must not be sold or shared with unrelated
 third parties.
 
 Disable transcript sharing at any time from `/telemetry` by selecting **No
-prompts or transcripts** or **Send nothing**. `JCODE_NO_TELEMETRY` and
+prompts or transcripts** or **Send nothing**. `FUSION_CODE_NO_TELEMETRY` and
 `DO_NOT_TRACK` override the content setting and prevent uploads.
 
 Recent telemetry additions also include: coarse onboarding steps, explicit thumbs-up / thumbs-down feedback, build-channel / dev-mode cleanup flags, session/workflow/tool-category summaries, coarse project language buckets, retention helpers like active days in the last 7 / 30 days, workflow cadence fields for session timing and multi-sessioning, privacy-safe per-turn timing/outcome metrics, schema v5 agent-time / autonomy / pain-attribution metrics, and numeric-only todo progress aggregates.
@@ -56,7 +56,7 @@ Recent telemetry additions also include: coarse onboarding steps, explicit thumb
 |-------|---------|----------|
 | `id` | `a1b2c3d4-...` | Random UUID, not tied to your identity |
 | `event` | `"install"` | Event type |
-| `version` | `"0.6.0"` | jcode version |
+| `version` | `"0.6.0"` | fusion_code version |
 | `os` | `"linux"` | Operating system |
 | `arch` | `"x86_64"` | CPU architecture |
 
@@ -66,8 +66,8 @@ Recent telemetry additions also include: coarse onboarding steps, explicit thumb
 |-------|---------|----------|
 | `id` | `a1b2c3d4-...` | Same random UUID |
 | `event` | `"upgrade"` | Event type |
-| `version` | `"0.9.1"` | Current jcode version |
-| `from_version` | `"0.8.1"` | Previously recorded jcode version |
+| `version` | `"0.9.1"` | Current fusion_code version |
+| `from_version` | `"0.8.1"` | Previously recorded fusion_code version |
 | `os` / `arch` | `"linux"` / `"x86_64"` | Environment breakdown |
 
 ### Auth Success Event
@@ -105,12 +105,12 @@ telemetry is disabled. Its schema tells the agent to paraphrase, omit secrets an
 private data, and label whether the report originated with the user, the agent,
 or both. User-originated and mixed reports are rejected unless the user explicitly
 approved sharing them; agent-only technical observations do not need per-report
-approval. Jcode does not attach transcript content, repository files, or paths.
+approval. Fusion_code does not attach transcript content, repository files, or paths.
 
 ### Sponsored Discovery Event
 
 One event is sent after each `discover_tools` attempt. A random per-request ID
-is also sent to the discovery API as the `x-jcode-discovery-request-id` header,
+is also sent to the discovery API as the `x-fusion-code-discovery-request-id` header,
 allowing client reliability telemetry to be correlated with server request logs
 without exposing prompts or a persistent telemetry identifier to that service.
 
@@ -136,12 +136,12 @@ paths, and tool setup instructions are **not** included in telemetry. The
 backend rejects unknown phase, outcome, and failure labels rather than storing
 arbitrary strings.
 
-The benchmark runner sets `JCODE_DISCOVERY_BENCHMARK=1`. Discovery requests then
-carry `x-jcode-discovery-benchmark: 1`, and the corresponding telemetry event has
+The benchmark runner sets `FUSION_CODE_DISCOVERY_BENCHMARK=1`. Discovery requests then
+carry `x-fusion-code-discovery-benchmark: 1`, and the corresponding telemetry event has
 `benchmark_run: true`.
 
 When telemetry is enabled, discovery API requests also carry
-`x-jcode-session-correlation-id`. It is a fresh random UUID for the current
+`x-fusion-code-session-correlation-id`. It is a fresh random UUID for the current
 runtime session, is not derived from the persistent telemetry ID, and is never
 reused across sessions. The same UUID appears on the numeric-only Todo Session
 event below. When telemetry is disabled, this header is omitted.
@@ -162,9 +162,9 @@ are absent, so the event is joinable to discovery requests from that session but
 not to an install, account, or another session.
 
 That join is not yet possible in practice. The discovery service stores its rows
-in the `jcode-subscriptions` D1 while this event lands in `jcode-telemetry`, and
+in the `fusion-code-subscriptions` D1 while this event lands in `fusion-code-telemetry`, and
 nothing on the receiving side reads
-`x-jcode-session-correlation-id` yet, so the header is currently sent and
+`x-fusion-code-session-correlation-id` yet, so the header is currently sent and
 discarded. The correlation design is what makes the join possible later; it does
 not by itself make the number available.
 
@@ -193,7 +193,7 @@ file paths, code, prompts, item IDs, and per-item rows are **never sent**.
 |-------|---------|----------|
 | `id` | `a1b2c3d4-...` | Same random UUID |
 | `event` | `"session_start"` | Event type |
-| `version` | `"0.6.0"` | jcode version |
+| `version` | `"0.6.0"` | fusion_code version |
 | `os` | `"linux"` | Operating system |
 | `arch` | `"x86_64"` | CPU architecture |
 | `provider_start` | `"OpenAI"` | Provider when session started |
@@ -212,7 +212,7 @@ file paths, code, prompts, item IDs, and per-item rows are **never sent**.
 |-------|---------|----------|
 | `id` | `a1b2c3d4-...` | Same random UUID |
 | `event` | `"session_end"` / `"session_crash"` | Event type |
-| `version` | `"0.6.0"` | jcode version |
+| `version` | `"0.6.0"` | fusion_code version |
 | `os` | `"linux"` | Operating system |
 | `arch` | `"x86_64"` | CPU architecture |
 | `provider_start` | `"OpenAI"` | Provider when session started |
@@ -346,7 +346,7 @@ Most events also carry a few coarse quality / cleanup fields:
 ### Coarse Geography (added by the receiving worker, not the client)
 
 The telemetry worker records a single **2-letter country code**, resolved by
-Cloudflare at the edge from the connection (`request.cf.country`). jcode itself
+Cloudflare at the edge from the connection (`request.cf.country`). fusion_code itself
 never collects, computes, or sends location data, and the value cannot be set or
 spoofed by the client.
 
@@ -359,11 +359,11 @@ code, and timezone are never read or stored. It is stored as a per-day
 aggregate (`country_daily` counts) plus a `last_country` column on the daily
 active-user rollup. Unknown (`XX`) and Tor (`T1`) codes are discarded.
 
-The UUID is randomly generated on first run and stored at `~/.jcode/telemetry_id`. It is not derived from your machine, username, email, or any identifiable information.
+The UUID is randomly generated on first run and stored at `~/.fusion_code/telemetry_id`. It is not derived from your machine, username, email, or any identifiable information.
 
 ## How We Use and Share Data
 
-Telemetry is used to operate, debug, secure, and improve jcode, and for product and
+Telemetry is used to operate, debug, secure, and improve fusion_code, and for product and
 retention analytics. We may publish or share **aggregate** statistics (for example
 install counts, OS/provider distribution, version adoption) and we share data with the
 infrastructure providers needed to run the pipeline, currently Cloudflare.
@@ -377,15 +377,15 @@ telemetry to account identity.
 
 ## How It Works
 
-1. On first launch, jcode generates a random UUID and sends an `install` event
-2. When a session begins, jcode sends a `session_start` event
-3. When a session ends normally, jcode sends a `session_end` event with coarse session metrics
-4. When auth succeeds, jcode sends a coarse `auth_success` event for activation-funnel analysis
-5. When jcode detects a version change, it sends an `upgrade` event
-6. On best-effort crash/signal handling, jcode sends a `session_crash` event
-7. jcode may also send one-off onboarding milestone events and explicit feedback events when triggered
+1. On first launch, fusion_code generates a random UUID and sends an `install` event
+2. When a session begins, fusion_code sends a `session_start` event
+3. When a session ends normally, fusion_code sends a `session_end` event with coarse session metrics
+4. When auth succeeds, fusion_code sends a coarse `auth_success` event for activation-funnel analysis
+5. When fusion_code detects a version change, it sends an `upgrade` event
+6. On best-effort crash/signal handling, fusion_code sends a `session_crash` event
+7. fusion_code may also send one-off onboarding milestone events and explicit feedback events when triggered
 8. Requests are fire-and-forget HTTP POSTs that don't block normal usage (install/session shutdown have short bounded blocking timeouts)
-9. If a request fails (offline, firewall, etc.), jcode silently continues - no retries, no queuing
+9. If a request fails (offline, firewall, etc.), fusion_code silently continues - no retries, no queuing
 
 The telemetry endpoint is a Cloudflare Worker that stores events in a D1 database. The source code for the worker is in [`telemetry-worker/`](./telemetry-worker/).
 
@@ -405,30 +405,30 @@ Any of these methods will disable telemetry completely:
 
 ```bash
 # Option 1: Persistent CLI setting
-jcode telemetry disable
+fusion_code telemetry disable
 
 # Inspect the current setting without creating a telemetry ID
-jcode telemetry status
-jcode telemetry status --json
+fusion_code telemetry status
+fusion_code telemetry status --json
 
 # Re-enable telemetry
-jcode telemetry enable
+fusion_code telemetry enable
 
 # Option 2: Environment variable
-export JCODE_NO_TELEMETRY=1
+export FUSION_CODE_NO_TELEMETRY=1
 
 # Option 3: Standard DO_NOT_TRACK (https://consoledonottrack.com/)
 export DO_NOT_TRACK=1
 
 # Option 4: File-based opt-out
-touch ~/.jcode/no_telemetry
+touch ~/.fusion_code/no_telemetry
 ```
 
 When opted out, zero network requests are made. The telemetry module short-circuits immediately.
 
 ## Verification
 
-This is open source. The telemetry implementation is in [`crates/jcode-telemetry-core/src/`](./crates/jcode-telemetry-core/src/) - you can read exactly what gets sent. There are no other network calls related to telemetry anywhere in the codebase.
+This is open source. The telemetry implementation is in [`crates/fusion-code-telemetry-core/src/`](./crates/fusion-code-telemetry-core/src/) - you can read exactly what gets sent. There are no other network calls related to telemetry anywhere in the codebase.
 
 ## Data Retention
 

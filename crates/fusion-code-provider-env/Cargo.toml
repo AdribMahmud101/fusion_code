@@ -1,0 +1,18 @@
+[package]
+name = "fusion-code-provider-env"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+name = "fusion_code_provider_env"
+path = "src/lib.rs"
+
+[dependencies]
+anyhow = "1"
+fusion-code-core = { path = "../fusion-code-core" }
+fusion-code-logging = { path = "../fusion-code-logging" }
+fusion-code-provider-metadata = { path = "../fusion-code-provider-metadata" }
+fusion-code-storage = { path = "../fusion-code-storage" }
+
+[dev-dependencies]
+tempfile = "3"
