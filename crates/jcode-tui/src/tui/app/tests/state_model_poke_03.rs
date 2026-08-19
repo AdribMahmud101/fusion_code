@@ -2486,6 +2486,11 @@ fn test_finish_turn_auto_poke_queues_confidence_summary_when_todos_done() {
                 delivery_state: Some(crate::todo::DeliveryState::WorkflowValidated),
                 autonomy: Some(crate::todo::Autonomy::NecessaryFollowthrough),
                 iteration_maturity: Some(crate::todo::IterationMaturity::OutcomeReached),
+                closed_feedback_loop: Some(crate::todo::FeedbackLoopState::Closed),
+                feedback_loop: Some("verify completed work".to_string()),
+                feedback_loop_relevance: Some(crate::todo::FeedbackLoopRelevance::Representative),
+                feedback_loop_coverage: Some(crate::todo::FeedbackLoopCoverage::MainPaths),
+                feedback_loop_traceability: Some(crate::todo::FeedbackLoopTraceability::Complete),
                 ..Default::default()
             }],
         )
@@ -2503,11 +2508,10 @@ fn test_finish_turn_auto_poke_queues_confidence_summary_when_todos_done() {
         assert!(super::commands::is_poke_message(summary));
         assert!(super::commands::is_todo_confidence_summary_message(summary));
         assert!(summary.starts_with(crate::todo::TODO_COMPLETION_CONTINUATION_MESSAGE));
-        assert!(summary.contains("completion confidence"));
-        // The continuation self-identifies as an automated gate so the model
-        // does not mistake it for a user message, but never discloses the
-        // numeric threshold.
-        assert!(summary.contains("automated todo completion gate"));
+        // The continuation self-identifies as an automated follow-up so the model
+        // does not mistake it for a user message, but never discloses private
+        // calibration details.
+        assert!(summary.contains("automated follow-up"));
         assert!(!summary.to_ascii_lowercase().contains("threshold"));
         // The model is told exactly which completed todos to recheck.
         assert!(summary.contains("Finish risky provider path"));
@@ -2530,7 +2534,7 @@ fn test_finish_turn_auto_poke_queues_confidence_summary_when_todos_done() {
         assert_eq!(app.queued_messages.len(), 1);
 
         // Once the model records sufficient completion confidence through the
-        // todo tool, the next completion check passes and disarms auto-poke.
+        // todo tool, the next completion check requests one clean final answer.
         let mut validated = crate::todo::load_todos(&app.session.id).expect("load todos");
         for todo in &mut validated {
             todo.completion_confidence = Some(crate::todo::ConfidenceState::from_legacy_score(100));
@@ -2555,13 +2559,25 @@ fn test_finish_turn_auto_poke_queues_confidence_summary_when_todos_done() {
         // Auto-poke is default-on, so a completed cycle re-arms for the next
         // batch of work rather than silently switching the feature off.
         assert_eq!(app.auto_poke_incomplete_todos, app.auto_poke_default_on);
-        assert!(!app.pending_queued_dispatch);
-        assert!(app.queued_messages.is_empty());
+        assert!(app.pending_queued_dispatch);
+        assert_eq!(
+            app.queued_messages,
+            vec![crate::todo::TODO_FINAL_RESPONSE_CONTINUATION_MESSAGE.to_string()]
+        );
         assert!(app.hidden_queued_system_messages.is_empty());
         assert!(app.display_messages().iter().any(|msg| {
             msg.content
                 .contains("All todos done. Completion confidence: verified.")
         }));
+
+        // The final-answer turn itself must not enqueue another final-answer
+        // turn, otherwise a successfully completed cycle loops forever.
+        app.queued_messages.clear();
+        app.pending_queued_dispatch = false;
+        app.is_processing = true;
+        super::local::finish_turn(&mut app);
+        assert!(!app.pending_queued_dispatch);
+        assert!(app.queued_messages.is_empty());
     });
 }
 
@@ -2635,6 +2651,9 @@ fn test_finish_turn_challenges_confidence_spike_once() {
                 delivery_state: Some(crate::todo::DeliveryState::WorkflowValidated),
                 autonomy: Some(crate::todo::Autonomy::NecessaryFollowthrough),
                 iteration_maturity: Some(crate::todo::IterationMaturity::OutcomeReached),
+                feedback_loop_relevance: Some(crate::todo::FeedbackLoopRelevance::Representative),
+                feedback_loop_coverage: Some(crate::todo::FeedbackLoopCoverage::MainPaths),
+                feedback_loop_traceability: Some(crate::todo::FeedbackLoopTraceability::Complete),
                 ..Default::default()
             }],
         )

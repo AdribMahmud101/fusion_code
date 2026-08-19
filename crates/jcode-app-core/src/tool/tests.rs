@@ -1,6 +1,7 @@
 #![cfg_attr(test, allow(clippy::await_holding_lock))]
 
 use super::*;
+
 use crate::message::{Message, ToolDefinition};
 use crate::provider::{EventStream, Provider};
 use async_trait::async_trait;
@@ -29,6 +30,19 @@ impl Provider for MockProvider {
     fn fork(&self) -> Arc<dyn Provider> {
         Arc::new(MockProvider)
     }
+}
+
+#[tokio::test]
+async fn maintainer_feedback_tool_is_registered() {
+    let provider: Arc<dyn Provider> = Arc::new(MockProvider);
+    let registry = Registry::new(provider).await;
+    assert!(
+        registry
+            .tool_names()
+            .await
+            .iter()
+            .any(|name| name == "maintainer_feedback")
+    );
 }
 
 #[tokio::test]
@@ -66,7 +80,7 @@ fn test_resolve_skill_aliases_to_skill_manage() {
 
 #[tokio::test]
 async fn test_discover_tools_not_registered_when_sponsors_disabled() {
-    // sponsors.enabled defaults to false; the discovery tool must not exist.
+    // sponsors.enabled is the legacy config key; when false, integration discovery must not exist.
     let provider: Arc<dyn Provider> = Arc::new(MockProvider);
     let registry = Registry::new(provider).await;
     let names = registry.tool_names().await;
@@ -448,8 +462,8 @@ async fn print_tool_definition_token_report() {
 #[tokio::test]
 async fn tool_descriptions_stay_under_token_cap() {
     const DESCRIPTION_TOKEN_CAP: usize = 20;
-    // integration_tools keeps a deliberate second sentence disclosing that catalog
-    // entries are vetted/partnered integrations.
+    // integration_tools keeps a deliberate second sentence explaining that catalog
+    // entries integrate directly with the agent.
     // swarm appends the user-tunable swarm-prompt.md by design.
     const EXEMPT: &[&str] = &["integration_tools", "swarm"];
 

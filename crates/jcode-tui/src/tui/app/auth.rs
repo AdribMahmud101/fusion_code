@@ -561,6 +561,9 @@ impl App {
                 self.start_openai_compatible_profile_login(profile)
             }
             crate::provider_catalog::LoginProviderTarget::Cursor => self.start_cursor_login(),
+            crate::provider_catalog::LoginProviderTarget::GrokBuild => {
+                self.start_grok_build_login()
+            }
             crate::provider_catalog::LoginProviderTarget::Copilot => self.start_copilot_login(),
             crate::provider_catalog::LoginProviderTarget::Gemini => self.start_gemini_login(),
             crate::provider_catalog::LoginProviderTarget::Antigravity => {
@@ -1770,6 +1773,83 @@ impl App {
         ));
     }
 
+    fn start_grok_build_login(&mut self) {
+        self.set_status_notice("Grok Build: preparing sign-in...");
+        self.begin_pending_login(PendingLogin::GrokBuild);
+        self.push_display_message(DisplayMessage::system(
+            "Grok Build Login\n\nJcode is preparing the managed provider backend. The xAI sign-in URL and device code will appear here. You do not need to install the Grok CLI.\n\nType /cancel to dismiss this login."
+                .to_string(),
+        ));
+
+        let session_id = self.session.id.clone();
+        let Ok(handle) = tokio::runtime::Handle::try_current() else {
+            Bus::global().publish(BusEvent::LoginCompleted(LoginCompleted {
+                provider: "grok-build".to_string(),
+                success: false,
+                message: "Grok Build login requires the async runtime.".to_string(),
+            }));
+            return;
+        };
+        handle.spawn(async move {
+            let publish_progress = |message: String, status: &'static str| {
+                Bus::global().publish(BusEvent::UiActivity(crate::bus::UiActivity::auth(
+                    Some(session_id.clone()),
+                    message,
+                    Some(status),
+                )));
+            };
+
+            let client = crate::provider::shared_http_client();
+            let authorization = match crate::auth::grok_build::initiate_device_login(&client).await {
+                Ok(authorization) => authorization,
+                Err(error) => {
+                    Bus::global().publish(BusEvent::LoginCompleted(LoginCompleted {
+                        provider: "grok-build".to_string(),
+                        success: false,
+                        message: format!("Failed to start Grok Build login: {error:#}"),
+                    }));
+                    return;
+                }
+            };
+            let url = authorization.verification_uri_complete.as_deref()
+                .unwrap_or(&authorization.verification_uri);
+            let _ = Self::open_auth_browser(url);
+            publish_progress(format!(
+                "Grok Build Login\n\nOpen: {}\n\nConfirm code: {}\n\nWaiting for authorization...",
+                authorization.verification_uri, authorization.user_code
+            ), "Grok Build: waiting for browser approval");
+
+            match crate::auth::grok_build::complete_device_login(&client, &authorization).await {
+                Ok(()) => {
+                    // The ACP executable is a private provider backend, not an
+                    // authentication dependency. Provision it only after the
+                    // native OAuth flow has completed.
+                    if let Err(error) = crate::auth::grok_build::ensure_cli().await {
+                        Bus::global().publish(BusEvent::LoginCompleted(LoginCompleted {
+                            provider: "grok-build".to_string(),
+                            success: false,
+                            message: format!("Grok Build login succeeded, but its managed runtime could not be prepared: {error:#}"),
+                        }));
+                        return;
+                    }
+                    Bus::global().publish(BusEvent::LoginCompleted(LoginCompleted {
+                        provider: "grok-build".to_string(),
+                        success: true,
+                        message: "Grok Build login complete. Jcode is refreshing the provider and model list."
+                            .to_string(),
+                    }));
+                }
+                Err(error) => {
+                    Bus::global().publish(BusEvent::LoginCompleted(LoginCompleted {
+                        provider: "grok-build".to_string(),
+                        success: false,
+                        message: format!("Grok Build login failed: {error}"),
+                    }));
+                }
+            }
+        });
+    }
+
     fn start_antigravity_login(&mut self) {
         let (verifier, challenge) = crate::auth::oauth::generate_pkce_public();
         let expected_state = crate::auth::oauth::generate_state_public();
@@ -2592,6 +2672,13 @@ impl App {
                         .to_string(),
                 ));
                 self.pending_login = Some(PendingLogin::Copilot);
+            }
+            PendingLogin::GrokBuild => {
+                self.push_display_message(DisplayMessage::system(
+                    "Grok Build login is waiting for browser authorization. Complete the xAI login in your browser, or type /cancel to dismiss."
+                        .to_string(),
+                ));
+                self.pending_login = Some(PendingLogin::GrokBuild);
             }
             PendingLogin::AutoImportSelection { candidates } => {
                 let selected = match crate::external_auth::parse_external_auth_review_selection(

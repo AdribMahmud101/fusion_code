@@ -133,6 +133,15 @@ pub enum ApiEvent {
     /// Session-level status change (idle, generating, tool_running, ...).
     SessionStatus { session_id: String, status: String },
 
+    /// Provider request lifecycle. The value uses the daemon's stable display
+    /// vocabulary, for example `connecting`, `sending request`, `waiting for
+    /// response`, `streaming`, or `retrying (2/4)`.
+    ///
+    /// This is separate from `SessionStatus`: a session can be `generating`
+    /// throughout all of these phases, while clients need the finer progress to
+    /// avoid looking stuck before the model emits its first token.
+    ConnectionPhase { session_id: String, phase: String },
+
     /// The provider and model serving the attached session.
     ///
     /// Sent unsolicited after attach, and again whenever the model changes, so
@@ -145,6 +154,9 @@ pub enum ApiEvent {
         /// Model id, e.g. `claude-sonnet-4-20250514`.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         model: Option<String>,
+        /// Reasoning effort, e.g. `high`, for providers that expose it.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        reasoning_effort: Option<String>,
     },
 
     /// Reply to `ListModels`: the models this session can switch to.
@@ -164,6 +176,9 @@ pub enum ApiEvent {
         provider: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         model: Option<String>,
+        /// Reasoning effort, e.g. `high`, for providers that expose it.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        reasoning_effort: Option<String>,
         routes: Vec<ModelRouteInfo>,
     },
 
@@ -245,6 +260,8 @@ pub struct SessionInfo {
     pub session_id: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub working_dir: Option<String>,
+    /// The effective persisted display title. A custom rename takes precedence
+    /// over the generated or imported title.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub title: Option<String>,
     pub status: String,

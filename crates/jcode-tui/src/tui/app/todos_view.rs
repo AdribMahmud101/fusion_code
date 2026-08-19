@@ -559,6 +559,12 @@ fn format_goal_markdown(goals: &[crate::todo::TodoGoal], group: Option<&str>) ->
             state.as_str()
         ));
     }
+    if let Some(state) = goal.feedback_loop_traceability {
+        line.push_str(&format!(
+            "- Feedback-loop traceability: **{}**\n",
+            state.as_str()
+        ));
+    }
     if let Some(state) = goal.delivery_state {
         line.push_str(&format!("- Delivery state: **{}**\n", state.as_str()));
     }
@@ -571,16 +577,18 @@ fn format_goal_markdown(goals: &[crate::todo::TodoGoal], group: Option<&str>) ->
     line
 }
 
-/// Plan-level intent lines, shown once for the whole todo list.
+/// Plan-level assessment lines, shown once for the whole todo list.
 fn format_plan_markdown(plan: &crate::todo::TodoPlan) -> String {
     let mut markdown = String::new();
-    if let Some(intention) = plan
-        .user_intention
-        .as_deref()
-        .map(str::trim)
-        .filter(|value| !value.is_empty())
-    {
-        markdown.push_str(&format!("- User intention: {}\n", intention));
+    if !crate::todo::intent_understanding_passes(plan.understands_user_intent) {
+        if let Some(intention) = plan
+            .user_intention
+            .as_deref()
+            .map(str::trim)
+            .filter(|value| !value.is_empty())
+        {
+            markdown.push_str(&format!("- User intention: {}\n", intention));
+        }
     }
     if let Some(state) = plan.understands_user_intent {
         markdown.push_str(&format!(
@@ -764,6 +772,7 @@ fn hash_todos_payload(
         goal.feedback_loop.hash(&mut hasher);
         goal.feedback_loop_relevance.hash(&mut hasher);
         goal.feedback_loop_coverage.hash(&mut hasher);
+        goal.feedback_loop_traceability.hash(&mut hasher);
         goal.delivery_state.hash(&mut hasher);
         goal.difficulty.hash(&mut hasher);
         goal.autonomy.hash(&mut hasher);
@@ -911,9 +920,9 @@ mod tests {
             markdown.contains("## optimize rendering (1/2)"),
             "{markdown}"
         );
-        // Plan-level intent renders once for the whole list.
+        // A clear intent keeps the intention narrative out of the todo display.
         assert!(
-            markdown.contains("- User intention: make navigation feel immediate"),
+            !markdown.contains("make navigation feel immediate"),
             "{markdown}"
         );
         assert!(

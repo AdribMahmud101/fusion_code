@@ -151,13 +151,21 @@ export type ApiEvent =
       description: string;
     }
   | { ev: "session_status"; session_id: string; status: string }
-  | { ev: "model_info"; session_id: string; provider?: string; model?: string }
+  | { ev: "connection_phase"; session_id: string; phase: string }
+  | {
+      ev: "model_info";
+      session_id: string;
+      provider?: string;
+      model?: string;
+      reasoning_effort?: string;
+    }
   | { ev: "models"; session_id: string; models: string[]; current?: string }
   | {
       ev: "runtime_info";
       session_id: string;
       provider?: string;
       model?: string;
+      reasoning_effort?: string;
       routes: ModelRouteInfo[];
     }
   | { ev: "credential_updated"; provider: string; configured: boolean }
@@ -240,6 +248,7 @@ export const KNOWN_EVENT_KINDS = [
   "message_accepted",
   "permission_request",
   "session_status",
+  "connection_phase",
   "model_info",
   "models",
   "runtime_info",
