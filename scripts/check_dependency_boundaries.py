@@ -41,6 +41,7 @@ FORBIDDEN_INTERNAL_DEPS = {
     "jcode-provider-gemini",
     "jcode-provider-metadata",
     "jcode-provider-openrouter",
+    "jcode-provider-deepinfra",
     "jcode-protocol",
     "jcode-terminal-launch",
     "jcode-tui-core",

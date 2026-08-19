@@ -55,6 +55,7 @@ members = [
     "crates/jcode-provider-antigravity",
     "crates/jcode-provider-copilot",
     "crates/jcode-provider-openrouter",
+    "crates/jcode-provider-deepinfra",
     "crates/jcode-provider-openai",
     "crates/jcode-provider-gemini",
     "crates/jcode-provider-gemini-runtime",
@@ -63,6 +64,7 @@ members = [
     "crates/jcode-provider-copilot-runtime",
     "crates/jcode-provider-claude-cli-runtime",
     "crates/jcode-provider-openrouter-runtime",
+    "crates/jcode-provider-deepinfra-runtime",
     "crates/jcode-provider-anthropic-runtime",
     "crates/jcode-provider-openai-runtime",
     "crates/jcode-provider-doctor",
@@ -198,6 +200,8 @@ jcode-provider-antigravity-runtime = { path = "crates/jcode-provider-antigravity
 jcode-provider-copilot-runtime = { path = "crates/jcode-provider-copilot-runtime" }
 jcode-provider-claude-cli-runtime = { path = "crates/jcode-provider-claude-cli-runtime" }
 jcode-provider-openrouter-runtime = { path = "crates/jcode-provider-openrouter-runtime" }
+jcode-provider-deepinfra = { path = "crates/jcode-provider-deepinfra" }
+jcode-provider-deepinfra-runtime = { path = "crates/jcode-provider-deepinfra-runtime" }
 jcode-provider-anthropic-runtime = { path = "crates/jcode-provider-anthropic-runtime" }
 jcode-provider-openai-runtime = { path = "crates/jcode-provider-openai-runtime" }
 jcode-selfdev-types = { path = "crates/jcode-selfdev-types" }
