@@ -387,6 +387,15 @@ fn is_sensitive_inherited_env_key(key: &str) -> bool {
         )
 }
 
+/// Environment for a child process (MCP or LSP server): the inherited
+/// environment with provider credentials scrubbed. Also used by the LSP
+/// client so the credential policy stays in one place.
+pub(crate) fn scrubbed_inherited_env() -> HashMap<String, String> {
+    let mut inherited: HashMap<String, String> = std::env::vars().collect();
+    inherited.retain(|key, _| !is_sensitive_inherited_env_key(key));
+    inherited
+}
+
 fn mcp_child_env(
     mut inherited: HashMap<String, String>,
     explicit: &HashMap<String, String>,

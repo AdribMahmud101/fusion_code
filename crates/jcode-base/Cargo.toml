@@ -22,6 +22,9 @@ tikv-jemalloc-sys = { version = "0.6", optional = true }
 
 # Async runtime
 tokio = { version = "1", features = ["fs", "io-std", "io-util", "macros", "net", "process", "rt-multi-thread", "signal", "sync", "time"] }
+# Already in the dependency tree via tokio; used for O(1) framing-buffer
+# advancement in the LSP Content-Length reader (zero new external code).
+bytes = "1"
 futures = "0.3"
 async-trait = "0.1"
 

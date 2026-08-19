@@ -308,6 +308,7 @@ impl ServerRuntime {
 
     pub(super) async fn shutdown(&self) {
         self.tasks.shutdown().await;
+        crate::tool::lsp::shutdown_shared_lsp_pool().await;
     }
 
     async fn increment_client_count(&self) {

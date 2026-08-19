@@ -672,6 +672,29 @@ desktop_notifications = true
 # jade_relay_launch_enabled = false  # Allow cloud device commands to open headed local sessions.
 # jade_relay_launch_working_dir = "" # Optional default cwd for launched sessions.
 
+# [lsp] # Language-server code intelligence (disabled by default; opt in).
+# Gives the agent type-aware navigation: go-to-definition, references, hover,
+# document/workspace symbols, and call hierarchy. Language servers run as
+# external child processes (pooled per workspace, idle-unloaded), so their
+# memory never lands in the jcode process. Off by default: the `lsp` tool is
+# not registered and no server is ever spawned until enabled.
+# Env override: JCODE_LSP_ENABLED=1.
+# enabled = true
+# Servers, keyed by file extension. The extension also serves as the LSP
+# languageId unless a known mapping exists.
+# [lsp.servers]
+# ".rs" = { command = "rust-analyzer" }
+# ".go" = { command = "gopls" }
+# ".py" = { command = "pyright-langserver", args = ["--stdio"] }
+# ".ts" = { command = "typescript-language-server", args = ["--stdio"] }
+# Max file size opened for analysis, in KB (default 10240 = 10 MB). Larger
+# files return a clear error instead of being opened.
+# max_file_size_kb = 10240
+# Per-request timeout in milliseconds (default 30000)
+# timeout_ms = 30000
+# Seconds of inactivity after which an idle language server is shut down (default 300)
+# idle_unload_secs = 300
+
 # [sponsors] # Legacy config section name retained for compatibility.
 # Integration discovery (enabled by default; set enabled = false to opt out).
 # When enabled, the agent gains a `discover_tools` tool listing third-party

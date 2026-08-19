@@ -585,6 +585,13 @@ impl Config {
             }
         }
 
+        // LSP code-intelligence
+        if let Ok(v) = std::env::var("JCODE_LSP_ENABLED") {
+            if let Some(parsed) = parse_env_bool(&v) {
+                self.lsp.enabled = parsed;
+            }
+        }
+
         // Safety / notifications
         if let Ok(v) = std::env::var("JCODE_NTFY_TOPIC") {
             self.safety.ntfy_topic = Some(v);

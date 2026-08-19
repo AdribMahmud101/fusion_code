@@ -409,6 +409,42 @@ async fn registry_execute_pre_tool_hook_blocks_and_allows() {
 }
 
 #[tokio::test]
+async fn lsp_tool_registered_only_when_enabled() {
+    let _guard = crate::storage::lock_test_env();
+
+    let prev = std::env::var_os("JCODE_LSP_ENABLED");
+    crate::env::remove_var("JCODE_LSP_ENABLED");
+    // jcode-base is compiled without cfg(test) here, so the config cache only
+    // re-checks env every 500ms; force a reload so the flag is visible now.
+    crate::config::invalidate_config_cache();
+
+    let provider: Arc<dyn Provider> = Arc::new(MockProvider);
+    let registry = Registry::new(provider).await;
+    let names = registry.tool_names().await;
+    assert!(
+        !names.iter().any(|name| name == "lsp"),
+        "lsp must be unregistered when disabled (default)"
+    );
+
+    crate::env::set_var("JCODE_LSP_ENABLED", "1");
+    crate::config::invalidate_config_cache();
+
+    let provider: Arc<dyn Provider> = Arc::new(MockProvider);
+    let registry = Registry::new(provider).await;
+    let names = registry.tool_names().await;
+    assert!(
+        names.iter().any(|name| name == "lsp"),
+        "lsp must be registered when JCODE_LSP_ENABLED=1"
+    );
+
+    match prev {
+        Some(value) => crate::env::set_var("JCODE_LSP_ENABLED", value),
+        None => crate::env::remove_var("JCODE_LSP_ENABLED"),
+    }
+    crate::config::invalidate_config_cache();
+}
+
+#[tokio::test]
 async fn test_definitions_keep_batch_schema_generic() {
     let provider: Arc<dyn Provider> = Arc::new(MockProvider);
     let registry = Registry::new(provider).await;

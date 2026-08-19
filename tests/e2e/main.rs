@@ -11,6 +11,8 @@ mod binary_integration;
 mod burst_spawn;
 mod provider_behavior;
 mod reload_multiclient;
+mod repo_map_realtime;
+mod lsp_session_flow;
 mod safety;
 mod session_flow;
 mod transport;

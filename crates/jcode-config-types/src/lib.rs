@@ -1305,6 +1305,56 @@ impl Default for AmbientConfig {
     }
 }
 
+/// A language server entry for the LSP code-intelligence tool.
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[serde(default)]
+pub struct LspServerEntry {
+    /// Command to spawn the language server (e.g. "rust-analyzer").
+    pub command: String,
+    /// Extra arguments passed to the command (e.g. ["--stdio"]).
+    #[serde(default)]
+    pub args: Vec<String>,
+}
+
+/// LSP (Language Server Protocol) code-intelligence configuration.
+///
+/// Disabled by default: no LSP server is ever spawned and the `lsp` tool is
+/// not registered until `enabled = true`. Language servers run as external
+/// child processes, so their memory usage never lands in the jcode process.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(default)]
+pub struct LspConfig {
+    /// Enable the LSP tool (default: false). Can be overridden at runtime
+    /// with `JCODE_LSP_ENABLED=1`.
+    pub enabled: bool,
+    /// Language servers keyed by file extension (e.g. ".rs" for
+    /// "rust-analyzer", ".go" for "gopls"). The value's extension is also
+    /// used as the LSP `languageId` for `textDocument/didOpen` unless a known
+    /// mapping exists.
+    pub servers: std::collections::BTreeMap<String, LspServerEntry>,
+    /// Maximum file size, in KB, accepted for LSP analysis (default: 10240,
+    /// i.e. 10 MB, matching Claude Code). Larger files return a clear error
+    /// instead of being opened in the server.
+    pub max_file_size_kb: u64,
+    /// Per-request timeout in milliseconds (default: 30000).
+    pub timeout_ms: u64,
+    /// Seconds of inactivity after which a spawned language server child is
+    /// shut down to keep memory footprint low (default: 300).
+    pub idle_unload_secs: u64,
+}
+
+impl Default for LspConfig {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            servers: std::collections::BTreeMap::new(),
+            max_file_size_kb: 10 * 1024,
+            timeout_ms: 30_000,
+            idle_unload_secs: 300,
+        }
+    }
+}
+
 /// Desktop notification configuration for interactive sessions.
 ///
 /// Unlike `[safety]` (ambient-mode ntfy/email/channel notifications), this

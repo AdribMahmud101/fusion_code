@@ -4,10 +4,10 @@
 //! Supports shared server pools so multiple sessions reuse the same
 //! MCP server processes instead of spawning duplicates.
 
-mod client;
+pub(crate) mod client;
 mod manager;
 pub mod pool;
-mod protocol;
+pub(crate) mod protocol;
 pub mod schema_cache;
 mod tool;
 

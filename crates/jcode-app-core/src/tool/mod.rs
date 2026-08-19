@@ -21,6 +21,7 @@ pub mod inflight;
 mod invalid;
 mod jcode_docs;
 mod ls;
+pub mod lsp;
 pub mod mcp;
 mod memory;
 mod multiedit;
@@ -354,6 +355,11 @@ impl Registry {
                 "integration_tools",
                 discover::DiscoverToolsTool::new(),
             );
+        }
+        // LSP code intelligence is opt-in (default off). When disabled the tool
+        // is never registered and no language server is ever spawned.
+        if crate::config::config().lsp.enabled {
+            Self::insert_tool(&mut tools_map, "lsp", lsp::LspTool::new());
         }
         let session_tools_ms = session_tools_start.elapsed().as_millis();
 
