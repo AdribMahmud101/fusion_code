@@ -77,6 +77,7 @@ def handle_request(message):
     if method == "initialize":
         result = {
             "capabilities": {
+                "positionEncoding": "utf-8",
                 "textDocumentSync": 1,
                 "definitionProvider": True,
                 "referencesProvider": True,
@@ -85,6 +86,10 @@ def handle_request(message):
                 "workspaceSymbolProvider": True,
                 "implementationProvider": True,
                 "callHierarchyProvider": True,
+                "diagnosticProvider": {
+                    "interFileDependencies": False,
+                    "workspaceDiagnostics": False,
+                },
             },
             "serverInfo": {"name": "fusion-code-fake-lsp", "version": "0.0.1"},
         }
@@ -174,6 +179,23 @@ def handle_request(message):
                 ],
             }
         ]
+    elif method == "textDocument/diagnostic":
+        result = {
+            "kind": "full",
+            "resultId": "fake-diagnostics-1",
+            "items": [
+                {
+                    "range": {
+                        "start": {"line": 1, "character": 4},
+                        "end": {"line": 1, "character": 10},
+                    },
+                    "severity": 1,
+                    "message": "fake type mismatch",
+                    "source": "fake-check",
+                    "code": "E0001",
+                }
+            ],
+        }
     else:
         raise RuntimeError(f"unexpected method {method}")
 

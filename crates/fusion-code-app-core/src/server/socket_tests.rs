@@ -19,7 +19,7 @@ use std::time::Duration;
 #[test]
 fn sibling_socket_path_roundtrip() {
     let main = std::path::PathBuf::from("/tmp/fusion_code.sock");
-    let debug = std::path::PathBuf::from("/tmp/fusion-code-debug.sock");
+    let debug = std::path::PathBuf::from("/tmp/fusion_code-debug.sock");
 
     assert_eq!(sibling_socket_path(&main), Some(debug.clone()));
     assert_eq!(sibling_socket_path(&debug), Some(main));
@@ -36,8 +36,8 @@ fn cleanup_socket_pair_removes_main_and_debug_files() {
             .as_nanos()
     );
     let dir = std::env::temp_dir();
-    let main = dir.join(format!("fusion-code-test-{}.sock", stamp));
-    let debug = dir.join(format!("fusion-code-test-{}-debug.sock", stamp));
+    let main = dir.join(format!("fusion_code-test-{}.sock", stamp));
+    let debug = dir.join(format!("fusion_code-test-{}-debug.sock", stamp));
 
     std::fs::write(&main, b"").expect("create main socket placeholder");
     std::fs::write(&debug, b"").expect("create debug socket placeholder");
@@ -113,7 +113,7 @@ async fn reap_stale_socket_removes_dead_socket_pair_and_lock() {
     crate::env::set_var("FUSION_CODE_RUNTIME_DIR", temp.path());
 
     let socket = temp.path().join("fusion_code.sock");
-    let debug = temp.path().join("fusion-code-debug.sock");
+    let debug = temp.path().join("fusion_code-debug.sock");
     let lock = daemon_lock_path();
 
     // Simulate the post-upgrade/crash state: socket + debug + lock files left

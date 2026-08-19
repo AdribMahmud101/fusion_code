@@ -253,6 +253,50 @@ async fn lsp_tool_session_flow_with_fake_server() -> Result<()> {
         output.output
     );
 
+    // diagnostics: pull diagnostics for the open document.
+    let ctx = tool_context(workspace.clone());
+    let output = registry
+        .execute(
+            "lsp",
+            json!({
+                "intent": "test",
+                "operation": "diagnostics",
+                "file_path": "src/main.rs",
+            }),
+            ctx,
+        )
+        .await?;
+    assert!(
+        output.output.contains("1 issue in src/main.rs")
+            && output.output.contains("error E0001: fake type mismatch (line 2, col 5) [fake-check]"),
+        "diagnostics should surface the fake issue: {}",
+        output.output
+    );
+
+    // A clean edit replaces the whole document via didChange (full sync):
+    // after editing, the next diagnostics round trip must succeed against
+    // the new snapshot, proving the didChange reached the server.
+    std::fs::write(workspace.join("src/main.rs"), "fn main() {}\n")?;
+    let ctx = tool_context(workspace.clone());
+    let output = registry
+        .execute(
+            "lsp",
+            json!({
+                "intent": "test",
+                "operation": "hover",
+                "file_path": "src/main.rs",
+                "line": 1,
+                "character": 1,
+            }),
+            ctx,
+        )
+        .await?;
+    assert!(
+        output.output.contains("fake hover at L0C0"),
+        "hover after didChange should still resolve: {}",
+        output.output
+    );
+
     // Scoped cleanup: unload this test's fake server child. (Uses the exact
     // pool key the tool resolved, so other tests' servers are untouched.)
     fusion_code::tool::lsp::shared_lsp_pool()

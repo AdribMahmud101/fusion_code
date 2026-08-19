@@ -9,6 +9,29 @@
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+/// How a server measures character offsets inside a line. The LSP default is
+/// UTF-16 code units; we advertise UTF-8 (code points, matching how the tool
+/// counts characters) and convert when a server insists on UTF-16.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum PositionEncoding {
+    #[default]
+    Utf16,
+    Utf8,
+    Utf32,
+}
+
+impl PositionEncoding {
+    /// Parse the server's `capabilities.positionEncoding` value. Absent or
+    /// unknown values fall back to the protocol default (UTF-16).
+    pub fn parse(value: Option<&str>) -> Self {
+        match value {
+            Some("utf-8") => Self::Utf8,
+            Some("utf-32") => Self::Utf32,
+            _ => Self::Utf16,
+        }
+    }
+}
+
 /// A position inside a document. LSP positions are 0-based on the wire.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Position {
@@ -64,6 +87,30 @@ pub struct DidOpenTextDocumentParams {
 #[serde(rename_all = "camelCase")]
 pub struct DidCloseTextDocumentParams {
     pub text_document: TextDocumentIdentifier,
+}
+
+/// Parameters for `textDocument/didChange` (full-sync style).
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DidChangeTextDocumentParams {
+    pub text_document: VersionedTextDocumentIdentifier,
+    pub content_changes: Vec<TextDocumentContentChangeEvent>,
+}
+
+/// A document change. `range: null` + `text` replaces the whole document,
+/// which is the only shape we send (full sync keeps the client simple and
+/// is valid for both incremental and full-sync servers).
+#[derive(Debug, Clone, Serialize)]
+pub struct TextDocumentContentChangeEvent {
+    pub text: String,
+}
+
+/// A document reference carrying its client-side version number.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct VersionedTextDocumentIdentifier {
+    pub uri: String,
+    pub version: i32,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -161,6 +208,42 @@ pub struct WorkspaceFolder {
 pub struct InitializeResult {
     pub capabilities: Value,
     pub server_info: Option<ServerInfo>,
+}
+
+/// Parameters for `textDocument/diagnostic` (pull diagnostics, LSP 3.17).
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DocumentDiagnosticParams {
+    pub text_document: TextDocumentIdentifier,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub previous_result_id: Option<String>,
+}
+
+/// A single diagnostic, as returned in a full pull-diagnostics report.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Diagnostic {
+    pub range: Range,
+    #[serde(default)]
+    pub severity: Option<i32>,
+    pub message: String,
+    #[serde(default)]
+    pub source: Option<String>,
+    #[serde(default)]
+    pub code: Option<Value>,
+}
+
+/// A `kind: "full"` pull-diagnostics report (the shape we request; if a server
+/// answers with a related/unrelated report we only surface the main items).
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DocumentDiagnosticReport {
+    #[serde(default)]
+    pub kind: Option<String>,
+    #[serde(default)]
+    pub items: Vec<Diagnostic>,
+    #[serde(default)]
+    pub result_id: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]

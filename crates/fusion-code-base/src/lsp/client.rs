@@ -13,7 +13,7 @@ use crate::mcp::protocol::{JsonRpcNotification, JsonRpcRequest, JsonRpcResponse}
 use crate::{logging, mcp::client::scrubbed_inherited_env};
 use anyhow::{Context, Result};
 use serde_json::Value;
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::sync::Arc;
@@ -30,8 +30,18 @@ pub struct LspHandle {
     request_id: Arc<AtomicU64>,
     pending: Arc<Mutex<HashMap<u64, oneshot::Sender<JsonRpcResponse>>>>,
     writer_tx: mpsc::Sender<Vec<u8>>,
-    open_files: Arc<Mutex<HashSet<String>>>,
+    /// Open documents: uri -> (client-side version, last text we told the server).
+    docs: Arc<Mutex<HashMap<String, OpenDoc>>>,
     timeout: Duration,
+    /// How the server measures character offsets (from its `initialize` reply).
+    position_encoding: PositionEncoding,
+}
+
+/// Client-side bookkeeping for one open document.
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct OpenDoc {
+    version: i32,
+    text: String,
 }
 
 impl LspHandle {
@@ -70,9 +80,10 @@ impl LspHandle {
             }
             anyhow::bail!("LSP error {}: {}", err.code, err.message);
         }
-        response
-            .result
-            .context(format!("LSP request '{method}' returned no result"))
+        // A `null` result is a legitimate LSP answer (e.g. "no definition
+        // here") — surface it as `Value::Null` rather than an error so the
+        // tool formats it gracefully.
+        Ok(response.result.unwrap_or(Value::Null))
     }
 
     /// Send a notification (no response expected).
@@ -87,10 +98,10 @@ impl LspHandle {
 
     /// Ensure a document is open in the server (required before any
     /// `textDocument/*` request). Sends `textDocument/didOpen` at most once per
-    /// uri. The file text is read by the caller.
+    /// uri; the file text is read by the caller.
     pub async fn open_file(&self, uri: &str, language_id: &str, text: &str) -> Result<()> {
-        let open = self.open_files.lock().await;
-        if open.contains(uri) {
+        let open = self.docs.lock().await;
+        if open.contains_key(uri) {
             return Ok(());
         }
         let params = DidOpenTextDocumentParams {
@@ -104,14 +115,57 @@ impl LspHandle {
         drop(open); // don't hold the lock across the await
         self.notify("textDocument/didOpen", Some(serde_json::to_value(params)?))
             .await?;
-        self.open_files.lock().await.insert(uri.to_string());
+        self.docs.lock().await.insert(
+            uri.to_string(),
+            OpenDoc {
+                version: 1,
+                text: text.to_string(),
+            },
+        );
+        Ok(())
+    }
+
+    /// Open a document if needed and keep the server's snapshot in sync with
+    /// the file on disk: when the text changed since the last open/sync, a
+    /// full-document `textDocument/didChange` with a bumped version is sent.
+    /// Long-lived daemons must call this (not `open_file`) so analysis after
+    /// user edits stays correct instead of answering from a stale snapshot.
+    pub async fn sync_file(&self, uri: &str, language_id: &str, text: &str) -> Result<()> {
+        let open = self.docs.lock().await;
+        let Some(doc) = open.get(uri) else {
+            drop(open);
+            return self.open_file(uri, language_id, text).await;
+        };
+        if doc.text == text {
+            return Ok(());
+        }
+        let next_version = doc.version + 1;
+        let params = DidChangeTextDocumentParams {
+            text_document: VersionedTextDocumentIdentifier {
+                uri: uri.to_string(),
+                version: next_version,
+            },
+            content_changes: vec![TextDocumentContentChangeEvent {
+                text: text.to_string(),
+            }],
+        };
+        drop(open);
+        self.notify("textDocument/didChange", Some(serde_json::to_value(params)?))
+            .await?;
+        self.docs.lock().await.insert(
+            uri.to_string(),
+            OpenDoc {
+                version: next_version,
+                text: text.to_string(),
+            },
+        );
         Ok(())
     }
 
     /// Track that a document is no longer open (and tell the server).
     pub async fn close_file(&self, uri: &str) -> Result<()> {
-        let mut open = self.open_files.lock().await;
-        if !open.remove(uri) {
+        let mut open = self.docs.lock().await;
+        if open.remove(uri).is_none() {
             return Ok(());
         }
         drop(open);
@@ -123,10 +177,16 @@ impl LspHandle {
     }
 
     pub fn is_open(&self, uri: &str) -> bool {
-        self.open_files
+        self.docs
             .try_lock()
-            .map(|open| open.contains(uri))
+            .map(|open| open.contains_key(uri))
             .unwrap_or(false)
+    }
+
+    /// The position encoding the server reports, used to convert character
+    /// offsets between the wire and code points (what the tool counts).
+    pub fn position_encoding(&self) -> PositionEncoding {
+        self.position_encoding
     }
 
     pub fn name(&self) -> &str {
@@ -258,20 +318,32 @@ impl LspClient {
             request_id: Arc::new(AtomicU64::new(1)),
             pending,
             writer_tx,
-            open_files: Arc::new(Mutex::new(HashSet::new())),
+            docs: Arc::new(Mutex::new(HashMap::new())),
             timeout,
+            position_encoding: PositionEncoding::Utf16,
         };
 
-        let client = Self { handle, child };
+        let mut client = Self { handle, child };
 
-        // Handshake: initialize -> initialized.
+        // Handshake: initialize -> initialized. We advertise UTF-8 position
+        // encoding (we count characters as code points); the server picks the
+        // encoding from its reply, defaulting to UTF-16 per the protocol.
+        let capabilities = serde_json::json!({
+            "general": {
+                "positionEncodings": ["utf-8"]
+            },
+            "textDocument": {
+                "documentSymbol": { "hierarchicalDocumentSymbolSupport": true },
+                "callHierarchy": { "dynamicRegistration": false }
+            }
+        });
         let params = InitializeParams {
             process_id: Some(std::process::id() as i32),
             client_info: Some(ClientInfo {
                 name: "fusion_code".to_string(),
                 version: fusion_code_build_meta::pkg_version().to_string(),
             }),
-            capabilities: Value::Object(Default::default()),
+            capabilities,
             root_uri: root.map(path_to_file_uri),
             workspace_folders: root.map(|r| {
                 vec![WorkspaceFolder {
@@ -283,11 +355,24 @@ impl LspClient {
                 }]
             }),
         };
-        client
+        let init_result = client
             .handle
             .request("initialize", Some(serde_json::to_value(params)?))
             .await
             .with_context(|| format!("LSP server '{name}' failed to initialize"))?;
+        let encoding = serde_json::from_value::<InitializeResult>(init_result.clone())
+            .ok()
+            .and_then(|init| {
+                init.capabilities
+                    .get("positionEncoding")
+                    .and_then(Value::as_str)
+                    .map(|s| PositionEncoding::parse(Some(s)))
+            })
+            .unwrap_or_default();
+        client.handle.position_encoding = encoding;
+        logging::info(&format!(
+            "LSP: connected to '{name}' (position encoding: {encoding:?})"
+        ));
         client
             .handle
             .notify("initialized", None)
@@ -408,6 +493,44 @@ pub fn file_uri_to_path(uri: &str) -> Option<PathBuf> {
         return None;
     }
     url.to_file_path().ok()
+}
+
+/// Convert a code-point-based character column (what the tool counts when it
+/// walks `line.chars()`) into the server's wire units. UTF-8/UTF-32 count
+/// characters; UTF-16 counts code units (surrogate pairs count double).
+pub fn wire_character(encoding: PositionEncoding, line: &str, code_point_col: u32) -> u32 {
+    match encoding {
+        PositionEncoding::Utf8 | PositionEncoding::Utf32 => code_point_col,
+        PositionEncoding::Utf16 => line
+            .chars()
+            .take(code_point_col as usize)
+            .map(char::len_utf16)
+            .sum::<usize>() as u32,
+    }
+}
+
+/// Inverse of [`wire_character`]: convert a server-reported wire offset back
+/// into a code-point column for display. Lines where the offset lands inside a
+/// surrogate pair clamp to the pair's start.
+pub fn char_character(encoding: PositionEncoding, line: &str, wire_col: u32) -> u32 {
+    match encoding {
+        PositionEncoding::Utf8 | PositionEncoding::Utf32 => wire_col,
+        PositionEncoding::Utf16 => {
+            let mut units = 0u32;
+            let mut chars = 0u32;
+            for c in line.chars() {
+                let width = c.len_utf16() as u32;
+                if units + width > wire_col {
+                    // Offset lands inside this character (e.g. the second unit
+                    // of a surrogate pair): clamp to the character's start.
+                    break;
+                }
+                units += width;
+                chars += 1;
+            }
+            chars
+        }
+    }
 }
 
 /// The LSP `languageId` for a file extension. Known mappings follow editor
@@ -605,7 +728,8 @@ mod tests {
             request_id: Arc::new(AtomicU64::new(1)),
             pending,
             writer_tx: writer,
-            open_files: Arc::new(Mutex::new(HashSet::new())),
+            docs: Arc::new(Mutex::new(HashMap::new())),
+            position_encoding: PositionEncoding::Utf16,
             timeout: Duration::from_millis(50),
         };
         let err = handle.request("textDocument/hover", None).await.unwrap_err();
@@ -621,7 +745,8 @@ mod tests {
             request_id: Arc::new(AtomicU64::new(1)),
             pending,
             writer_tx: writer,
-            open_files: Arc::new(Mutex::new(HashSet::new())),
+            docs: Arc::new(Mutex::new(HashMap::new())),
+            position_encoding: PositionEncoding::Utf16,
             timeout: Duration::from_secs(5),
         };
         let uri = "file:///tmp/hello.rs";
@@ -645,7 +770,8 @@ mod tests {
             request_id: Arc::new(AtomicU64::new(1)),
             pending,
             writer_tx: writer,
-            open_files: Arc::new(Mutex::new(HashSet::new())),
+            docs: Arc::new(Mutex::new(HashMap::new())),
+            position_encoding: PositionEncoding::Utf16,
             timeout: Duration::from_secs(5),
         };
         let uri = "file:///tmp/hello.rs";
@@ -655,6 +781,114 @@ mod tests {
         let msg: Value = serde_json::from_slice(&rx.recv().await.unwrap()).unwrap();
         assert_eq!(msg["method"], "textDocument/didClose");
         assert!(!handle.is_open(uri));
+    }
+
+    #[tokio::test]
+    async fn null_result_resolves_as_value_null_not_error() {
+        let pending = test_pending();
+        let (writer, mut rx) = test_writer();
+        let handle = LspHandle {
+            name: "test".to_string(),
+            request_id: Arc::new(AtomicU64::new(1)),
+            pending,
+            writer_tx: writer,
+            docs: Arc::new(Mutex::new(HashMap::new())),
+            position_encoding: PositionEncoding::Utf16,
+            timeout: Duration::from_secs(5),
+        };
+        let request = {
+            let handle = handle.clone();
+            tokio::spawn(async move { handle.request("textDocument/definition", None).await })
+        };
+        // Capture the outbound request and answer it with an explicit null result.
+        let outbound: Value = serde_json::from_slice(&rx.recv().await.unwrap()).unwrap();
+        let id = outbound["id"].as_u64().unwrap();
+        route_message(
+            &json!({"jsonrpc":"2.0","id":id,"result":null}),
+            &handle.pending,
+            &handle.writer_tx,
+            "test",
+        )
+        .await;
+        let result = request.await.unwrap().unwrap();
+        assert_eq!(result, Value::Null, "null results must not error");
+    }
+
+    #[tokio::test]
+    async fn sync_file_sends_did_change_only_when_text_changed() {
+        let pending = test_pending();
+        let (writer, mut rx) = test_writer();
+        let handle = LspHandle {
+            name: "test".to_string(),
+            request_id: Arc::new(AtomicU64::new(1)),
+            pending,
+            writer_tx: writer,
+            docs: Arc::new(Mutex::new(HashMap::new())),
+            position_encoding: PositionEncoding::Utf16,
+            timeout: Duration::from_secs(5),
+        };
+        let uri = "file:///tmp/hello.rs";
+        let v1 = "fn main() {}";
+        handle.sync_file(uri, "rust", v1).await.unwrap();
+        let msg: Value = serde_json::from_slice(&rx.recv().await.unwrap()).unwrap();
+        assert_eq!(msg["method"], "textDocument/didOpen");
+        assert_eq!(msg["params"]["textDocument"]["version"], 1);
+
+        // Same text: no didChange, still open.
+        handle.sync_file(uri, "rust", v1).await.unwrap();
+        assert!(rx.try_recv().is_err(), "unchanged text must not send didChange");
+
+        // Changed text: full-text didChange with a bumped version.
+        let v2 = "fn main() { println!(\"hi\"); }";
+        handle.sync_file(uri, "rust", v2).await.unwrap();
+        let msg: Value = serde_json::from_slice(&rx.recv().await.unwrap()).unwrap();
+        assert_eq!(msg["method"], "textDocument/didChange");
+        assert_eq!(msg["params"]["textDocument"]["version"], 2);
+        assert!(msg["params"]["contentChanges"][0]["range"].is_null());
+        assert_eq!(msg["params"]["contentChanges"][0]["text"], v2);
+
+        // And the next change bumps again.
+        let v3 = "fn main() {} // edited";
+        handle.sync_file(uri, "rust", v3).await.unwrap();
+        let msg: Value = serde_json::from_slice(&rx.recv().await.unwrap()).unwrap();
+        assert_eq!(msg["method"], "textDocument/didChange");
+        assert_eq!(msg["params"]["textDocument"]["version"], 3);
+    }
+
+    #[test]
+    fn utf16_wire_character_conversion_handles_cjk() {
+        let line = "const NAME = \"日本語\"; // héllo 👋";
+        let cps: Vec<char> = line.chars().collect();
+        let col_cp = cps.iter().position(|&c| c == '👋').unwrap() as u32;
+
+        // The emoji's own offset is unchanged (units before it are all 1-wide);
+        // the character AFTER it jumps by one UTF-16 unit.
+        assert_eq!(wire_character(PositionEncoding::Utf16, line, col_cp), col_cp);
+        assert_eq!(wire_character(PositionEncoding::Utf16, line, col_cp + 1), col_cp + 2);
+
+        // Round-trip back to the code-point column.
+        assert_eq!(char_character(PositionEncoding::Utf16, line, col_cp), col_cp);
+        assert_eq!(char_character(PositionEncoding::Utf16, line, col_cp + 1), col_cp);
+        assert_eq!(char_character(PositionEncoding::Utf16, line, col_cp + 2), col_cp + 1);
+    }
+
+    #[test]
+    fn utf8_encoding_is_identity() {
+        let line = "日本語 text";
+        for col in 0..line.chars().count() as u32 {
+            assert_eq!(wire_character(PositionEncoding::Utf8, line, col), col);
+            assert_eq!(char_character(PositionEncoding::Utf8, line, col), col);
+        }
+        assert_eq!(wire_character(PositionEncoding::Utf32, line, 3), 3);
+    }
+
+    #[test]
+    fn position_encoding_parse_defaults_to_utf16() {
+        assert_eq!(PositionEncoding::parse(Some("utf-8")), PositionEncoding::Utf8);
+        assert_eq!(PositionEncoding::parse(Some("utf-16")), PositionEncoding::Utf16);
+        assert_eq!(PositionEncoding::parse(Some("utf-32")), PositionEncoding::Utf32);
+        assert_eq!(PositionEncoding::parse(None), PositionEncoding::Utf16);
+        assert_eq!(PositionEncoding::parse(Some("mystery")), PositionEncoding::Utf16);
     }
 
     #[test]

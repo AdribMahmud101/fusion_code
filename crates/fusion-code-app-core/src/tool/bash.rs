@@ -661,6 +661,13 @@ mod utf8_truncation_tests {
     #[cfg(unix)]
     #[tokio::test]
     async fn build_shell_command_uses_disk_backed_scratch_directory() {
+        // Pin the scratch dir explicitly: other tests in this process mutate
+        // FUSION_CODE_HOME concurrently, which would race the fallback path.
+        let scratch = tempfile::TempDir::new().expect("scratch temp dir");
+        crate::env::set_var(
+            "FUSION_CODE_SCRATCH_DIR",
+            scratch.path(),
+        );
         let expected = super::tool_scratch_dir().expect("fusion_code scratch directory");
         let output = build_shell_command("printf '%s\\n%s\\n' \"$TMPDIR\" \"$FUSION_CODE_SCRATCH_DIR\"")
             .output()

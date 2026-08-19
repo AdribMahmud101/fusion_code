@@ -17,7 +17,9 @@ use super::{Tool, ToolContext, ToolOutput};
 use crate::config::config;
 use anyhow::{Context, Result};
 use async_trait::async_trait;
-use fusion_code_base::lsp::client::{file_uri_to_path, language_id_for_extension, path_to_file_uri};
+use fusion_code_base::lsp::client::{
+    char_character, file_uri_to_path, language_id_for_extension, path_to_file_uri, wire_character,
+};
 use fusion_code_base::lsp::pool::{LspPool, LspPoolKey};
 use fusion_code_base::lsp::protocol::*;
 use serde::Deserialize;
@@ -45,6 +47,7 @@ enum LspOperation {
     PrepareCallHierarchy,
     IncomingCalls,
     OutgoingCalls,
+    Diagnostics,
 }
 
 #[derive(Debug, Deserialize)]
@@ -109,7 +112,7 @@ impl Tool for LspTool {
 
     fn description(&self) -> &str {
         "Type-aware code navigation via language servers: definitions, references, hover, \
-         symbols, call hierarchy."
+         symbols, diagnostics, call hierarchy."
     }
 
     fn parameters_schema(&self) -> Value {
@@ -128,7 +131,8 @@ impl Tool for LspTool {
                         "go_to_implementation",
                         "prepare_call_hierarchy",
                         "incoming_calls",
-                        "outgoing_calls"
+                        "outgoing_calls",
+                        "diagnostics"
                     ],
                     "description": "The code-intelligence operation to perform."
                 },
@@ -176,7 +180,10 @@ impl Tool for LspTool {
 /// and formatting paths are unit-testable without flipping the global config.
 async fn execute_lsp(params: LspInput, ctx: ToolContext) -> Result<ToolOutput> {
         // workspace_symbol works without coordinates or an open file.
-        let needs_position = params.operation != LspOperation::WorkspaceSymbol;
+        let needs_position = !matches!(
+            params.operation,
+            LspOperation::WorkspaceSymbol | LspOperation::Diagnostics
+        );
         let file_path = params
             .file_path
             .as_deref()
@@ -239,9 +246,12 @@ async fn execute_lsp(params: LspInput, ctx: ToolContext) -> Result<ToolOutput> {
         let uri = path_to_file_uri(&path);
         let text = std::fs::read_to_string(&path).context("failed to read file for didOpen")?;
         let language_id = language_id_for_extension(&ext).unwrap_or(&ext);
-        handle.open_file(&uri, language_id, &text).await?;
+        handle.sync_file(&uri, language_id, &text).await?;
 
-        let position = Position { line, character };
+        let position = Position {
+            line,
+            character: wire_character(handle.position_encoding(), text_line(&text, line), character),
+        };
         let result = run_operation(&handle, params.operation, &path, &uri, &position, params.query.as_deref())
             .await?;
 
@@ -251,10 +261,16 @@ async fn execute_lsp(params: LspInput, ctx: ToolContext) -> Result<ToolOutput> {
             working_dir,
             &uri,
             &position,
+            handle.position_encoding(),
         );
 
         Ok(ToolOutput::new(output).with_title("lsp"))
     }
+
+/// The text of a 0-based line in a document (empty when out of range).
+fn text_line(text: &str, line: u32) -> &str {
+    text.lines().nth(line as usize).unwrap_or("")
+}
 
 /// Convert a user-supplied 1-based coordinate to LSP's 0-based wire format.
 fn to_zero_based(value: Option<u32>, what: &str) -> Result<u32> {
@@ -342,6 +358,17 @@ async fn run_operation(
                 )
                 .await
         }
+        LspOperation::Diagnostics => {
+            handle
+                .request(
+                    "textDocument/diagnostic",
+                    Some(serde_json::to_value(DocumentDiagnosticParams {
+                        text_document: doc,
+                        previous_result_id: None,
+                    })?),
+                )
+                .await
+        }
         LspOperation::GoToImplementation => {
             handle
                 .request(
@@ -401,6 +428,7 @@ fn format_result(
     working_dir: &Path,
     origin_uri: &str,
     origin: &Position,
+    encoding: fusion_code_base::lsp::protocol::PositionEncoding,
 ) -> String {
     let mut lines: Vec<String> = Vec::new();
     let mut file_count = std::collections::HashSet::new();
@@ -481,6 +509,9 @@ fn format_result(
             } else {
                 lines.push("Server returned no workspace symbols".to_string());
             }
+        }
+        LspOperation::Diagnostics => {
+            lines.push(format_diagnostics_report(result, origin_uri, working_dir, encoding));
         }
         LspOperation::PrepareCallHierarchy
         | LspOperation::IncomingCalls
@@ -616,6 +647,74 @@ fn format_location_line(location: &Location, working_dir: &Path) -> String {
         }
     }
     base
+}
+
+/// Format a pull-diagnostics report (`textDocument/diagnostic` result) as a
+/// compact, greppable list: severity, code, message, and 1-based location.
+fn format_diagnostics_report(
+    result: &Value,
+    uri: &str,
+    working_dir: &Path,
+    encoding: fusion_code_base::lsp::protocol::PositionEncoding,
+) -> String {
+    if let Ok(report) = serde_json::from_value::<DocumentDiagnosticReport>(result.clone()) {
+        if report.items.is_empty() {
+            return "No diagnostics: file is clean".to_string();
+        }
+        let file_text = file_uri_to_path(uri).and_then(|p| std::fs::read_to_string(p).ok());
+        let mut lines: Vec<String> = Vec::new();
+        for item in report.items.iter().take(MAX_RESULTS) {
+            let line_text = file_text
+                .as_deref()
+                .and_then(|t| t.lines().nth(item.range.start.line as usize))
+                .unwrap_or("");
+            let col = char_character(encoding, line_text, item.range.start.character) + 1;
+            let severity = diagnostic_severity_label(item.severity);
+            let code = item
+                .code
+                .as_ref()
+                .and_then(|c| match c {
+                    Value::String(s) => Some(s.clone()),
+                    Value::Number(n) => Some(n.to_string()),
+                    _ => None,
+                })
+                .map(|c| format!(" {c}"))
+                .unwrap_or_default();
+            let source = item
+                .source
+                .as_deref()
+                .map(|s| format!(" [{s}]"))
+                .unwrap_or_default();
+            lines.push(format!(
+                "{severity}{code}: {} (line {}, col {col}){source}",
+                item.message,
+                item.range.start.line + 1,
+            ));
+        }
+        let mut header = format!(
+            "{} issue{} in {}",
+            report.items.len(),
+            if report.items.len() == 1 { "" } else { "s" },
+            relative_or_absolute(uri, working_dir),
+        );
+        if report.items.len() > MAX_RESULTS {
+            header.push_str(" (truncated)");
+        }
+        lines.insert(0, header);
+        lines.join("\n")
+    } else {
+        "Server returned no diagnostics".to_string()
+    }
+}
+
+fn diagnostic_severity_label(severity: Option<i32>) -> &'static str {
+    match severity {
+        Some(1) => "error",
+        Some(2) => "warning",
+        Some(3) => "info",
+        Some(4) => "hint",
+        _ => "issue",
+    }
 }
 
 fn relative_or_absolute(uri: &str, working_dir: &Path) -> String {

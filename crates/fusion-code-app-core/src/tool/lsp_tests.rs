@@ -209,9 +209,10 @@ fn unknown_operation_is_rejected_by_schema() {
         .iter()
         .filter_map(|v| v.as_str())
         .collect();
-    assert_eq!(operations.len(), 9, "must expose all nine operations");
+    assert_eq!(operations.len(), 10, "must expose all ten operations");
     assert!(operations.contains(&"go_to_definition"));
     assert!(operations.contains(&"outgoing_calls"));
+    assert!(operations.contains(&"diagnostics"));
     // Serde rejects anything not in the enum.
     let err = serde_json::from_value::<LspInput>(json!({"operation": "teleport"}));
     assert!(err.is_err());
@@ -230,7 +231,7 @@ fn definition_result_renders_locations_with_header() {
         {"targetUri": "file:///tmp/fusion-code-lsp-test-ws/src/lib.rs", "targetRange": {"start": {"line": 30, "character": 0}, "end": {"line": 30, "character": 5}}, "targetSelectionRange": {"start": {"line": 30, "character": 0}, "end": {"line": 30, "character": 5}}},
         {"uri": "file:///tmp/fusion-code-lsp-test-ws/src/other.rs", "range": {"start": {"line": 0, "character": 0}, "end": {"line": 0, "character": 1}}}
     ]);
-    let out = format_result(LspOperation::GoToDefinition, &result, &workdir(), "", &Position { line: 0, character: 0 });
+    let out = format_result(LspOperation::GoToDefinition, &result, &workdir(), "", &Position { line: 0, character: 0 }, PositionEncoding::Utf8);
     let lines: Vec<&str> = out.lines().collect();
     assert_eq!(lines[0], "3 definitions in 2 files", "header: {out}");
     assert_eq!(lines[1], "src/lib.rs:10:4", "Location form: {out}");
@@ -247,7 +248,8 @@ fn definition_result_line_text_enrichment() {
     let result = json!([
         {"uri": uri, "range": {"start": {"line": 1, "character": 4}, "end": {"line": 1, "character": 15}}}
     ]);
-    let out = format_result(LspOperation::GoToDefinition, &result, dir.path(), "", &Position { line: 0, character: 0 });
+    let out = format_result(LspOperation::GoToDefinition, &result, dir.path(), "", &Position { line: 0, character: 0 },
+        PositionEncoding::Utf8);
     assert!(
         out.contains("main.rs:2:5   fn the_target() {}"),
         "got: {out}"
@@ -262,6 +264,7 @@ fn definition_with_no_results_reports_cleanly() {
         &workdir(),
         "file:///tmp/fusion-code-lsp-test-ws/src/main.rs",
         &Position { line: 3, character: 2 },
+        PositionEncoding::Utf8,
     );
     assert!(out.contains("No definition found at 4:3"), "got: {out}");
 }
@@ -273,7 +276,7 @@ fn references_header_counts_unique_files() {
         {"uri": "file:///tmp/fusion-code-lsp-test-ws/a.rs", "range": {"start": {"line": 5, "character": 0}, "end": {"line": 5, "character": 1}}},
         {"uri": "file:///tmp/fusion-code-lsp-test-ws/b.rs", "range": {"start": {"line": 2, "character": 0}, "end": {"line": 2, "character": 1}}}
     ]);
-    let out = format_result(LspOperation::FindReferences, &result, &workdir(), "", &Position { line: 0, character: 0 });
+    let out = format_result(LspOperation::FindReferences, &result, &workdir(), "", &Position { line: 0, character: 0 }, PositionEncoding::Utf8);
     assert!(out.starts_with("3 references in 2 files"), "got: {out}");
 }
 
@@ -285,6 +288,7 @@ fn hover_string_contents_render_directly() {
         &workdir(),
         "file:///tmp/fusion-code-lsp-test-ws/src/main.rs",
         &Position { line: 4, character: 1 },
+        PositionEncoding::Utf8,
     );
     assert!(out.contains("src/main.rs:5"), "got: {out}");
     assert!(out.contains("hello hover"), "got: {out}");
@@ -303,6 +307,7 @@ fn hover_markdown_and_marked_string_render() {
         &workdir(),
         "file:///tmp/fusion-code-lsp-test-ws/src/main.rs",
         &Position { line: 0, character: 0 },
+        PositionEncoding::Utf8,
     );
     assert!(out.contains("```rust\npub fn foo()\n```"), "got: {out}");
     assert!(out.contains("**docs** here"), "got: {out}");
@@ -326,7 +331,7 @@ fn document_symbol_flattens_nested_children() {
             ]
         }
     ]);
-    let out = format_result(LspOperation::DocumentSymbol, &result, &workdir(), "", &Position { line: 0, character: 0 });
+    let out = format_result(LspOperation::DocumentSymbol, &result, &workdir(), "", &Position { line: 0, character: 0 }, PositionEncoding::Utf8);
     let lines: Vec<&str> = out.lines().collect();
     assert!(lines[0].contains("mod inner (module)"), "got: {out}");
     assert!(lines[1].contains("fn helper (function)"), "got: {out}");
@@ -339,7 +344,7 @@ fn workspace_symbol_renders_symbols() {
         {"name": "parse_config", "kind": 12, "location": {"uri": "file:///tmp/fusion-code-lsp-test-ws/src/config.rs", "range": {"start": {"line": 7, "character": 0}, "end": {"line": 7, "character": 1}}}},
         {"name": "Config", "kind": 5, "location": {"uri": "file:///tmp/fusion-code-lsp-test-ws/src/config.rs", "range": {"start": {"line": 1, "character": 0}, "end": {"line": 1, "character": 1}}}}
     ]);
-    let out = format_result(LspOperation::WorkspaceSymbol, &result, &workdir(), "", &Position { line: 0, character: 0 });
+    let out = format_result(LspOperation::WorkspaceSymbol, &result, &workdir(), "", &Position { line: 0, character: 0 }, PositionEncoding::Utf8);
     assert!(out.contains("parse_config (function) at src/config.rs:8:1"), "got: {out}");
     assert!(out.contains("Config (class) at src/config.rs:2:1"), "got: {out}");
 }
@@ -353,6 +358,7 @@ fn call_hierarchy_items_render() {
         &workdir(),
         "",
         &Position { line: 0, character: 0 },
+        PositionEncoding::Utf8,
     );
     assert!(out.contains("run (function) at src/main.rs:1:1"), "got: {out}");
 }
@@ -361,7 +367,7 @@ fn call_hierarchy_items_render() {
 fn incoming_calls_render_caller() {
     let caller = json!({"name": "caller_fn", "kind": 12, "uri": "file:///tmp/fusion-code-lsp-test-ws/src/caller.rs", "range": {"start": {"line": 0, "character": 0}, "end": {"line": 0, "character": 1}}, "selectionRange": {"start": {"line": 0, "character": 0}, "end": {"line": 0, "character": 1}}});
     let result = json!([{"from": caller, "fromRanges": [{"start": {"line": 4, "character": 2}, "end": {"line": 4, "character": 8}}]}]);
-    let out = format_result(LspOperation::IncomingCalls, &result, &workdir(), "", &Position { line: 0, character: 0 });
+    let out = format_result(LspOperation::IncomingCalls, &result, &workdir(), "", &Position { line: 0, character: 0 }, PositionEncoding::Utf8);
     assert!(
         out.contains("called by caller_fn at src/caller.rs:1:1"),
         "got: {out}"
@@ -372,7 +378,7 @@ fn incoming_calls_render_caller() {
 fn outgoing_calls_render_callee() {
     let callee = json!({"name": "helper", "kind": 12, "uri": "file:///tmp/fusion-code-lsp-test-ws/src/helper.rs", "range": {"start": {"line": 0, "character": 0}, "end": {"line": 0, "character": 1}}, "selectionRange": {"start": {"line": 0, "character": 0}, "end": {"line": 0, "character": 1}}});
     let result = json!([{"to": callee, "fromRanges": []}]);
-    let out = format_result(LspOperation::OutgoingCalls, &result, &workdir(), "", &Position { line: 0, character: 0 });
+    let out = format_result(LspOperation::OutgoingCalls, &result, &workdir(), "", &Position { line: 0, character: 0 }, PositionEncoding::Utf8);
     assert!(out.contains("calls helper at src/helper.rs:1:1"), "got: {out}");
 }
 
@@ -384,6 +390,7 @@ fn call_hierarchy_with_no_item_is_clean() {
         &workdir(),
         "",
         &Position { line: 0, character: 0 },
+        PositionEncoding::Utf8,
     );
     assert!(out.contains("No call hierarchy"), "got: {out}");
 }
@@ -395,7 +402,8 @@ fn result_list_is_truncated_to_max_results() {
             json!({"uri": format!("file:///tmp/fusion-code-lsp-test-ws/f{i}.rs"), "range": {"start": {"line": 0, "character": 0}, "end": {"line": 0, "character": 1}}})
         })
         .collect();
-    let out = format_result(LspOperation::FindReferences, &json!(locations), &workdir(), "", &Position { line: 0, character: 0 });
+    let out = format_result(LspOperation::FindReferences, &json!(locations), &workdir(), "", &Position { line: 0, character: 0 },
+        PositionEncoding::Utf8);
     let line_count = out.lines().count();
     assert_eq!(line_count, MAX_RESULTS + 1, "header + capped lines: {out}");
     assert!(out.contains("(truncated)"), "got: {out}");
@@ -411,6 +419,7 @@ fn paths_outside_workspace_stay_absolute() {
         &workdir(),
         "",
         &Position { line: 0, character: 0 },
+        PositionEncoding::Utf8,
     );
     assert!(out.contains("/tmp/elsewhere/main.rs:3:1"), "got: {out}");
 }
@@ -434,4 +443,104 @@ fn wire_position_matches_lsp_convention() {
         &Location { uri: "file:///x.rs".to_string(), range: Range { start: position, end: position } },
         Path::new("/")
     ), "x.rs:1:1");
+}
+
+// === Diagnostics formatting ================================================
+
+#[test]
+fn diagnostics_report_lists_issues_with_severity_and_location() {
+    let out = format_result(
+        LspOperation::Diagnostics,
+        &json!({
+            "kind": "full",
+            "resultId": "abc",
+            "items": [
+                {
+                    "range": {"start": {"line": 4, "character": 2}, "end": {"line": 4, "character": 18}},
+                    "severity": 1,
+                    "message": "mismatched types: expected `u32`, found `&str`",
+                    "source": "rustc",
+                    "code": "E0308"
+                },
+                {
+                    "range": {"start": {"line": 9, "character": 0}, "end": {"line": 9, "character": 3}},
+                    "severity": 2,
+                    "message": "unused variable `x`",
+                    "source": "rustc",
+                    "code": "unused"
+                }
+            ]
+        }),
+        &workdir(),
+        "file:///tmp/fusion-code-lsp-test-ws/src/main.rs",
+        &Position { line: 0, character: 0 },
+        PositionEncoding::Utf8,
+    );
+    assert!(out.contains("2 issues in src/main.rs"), "got: {out}");
+    assert!(out.contains("error E0308: mismatched types: expected `u32`, found `&str` (line 5, col 3) [rustc]"), "got: {out}");
+    assert!(out.contains("warning unused: unused variable `x` (line 10, col 1) [rustc]"), "got: {out}");
+}
+
+#[test]
+fn diagnostics_clean_report_says_clean() {
+    let out = format_result(
+        LspOperation::Diagnostics,
+        &json!({"kind": "full", "items": []}),
+        &workdir(),
+        "file:///tmp/fusion-code-lsp-test-ws/src/main.rs",
+        &Position { line: 0, character: 0 },
+        PositionEncoding::Utf8,
+    );
+    assert_eq!(out, "No diagnostics: file is clean");
+}
+
+#[test]
+fn diagnostics_without_code_or_severity_still_formats() {
+    let out = format_result(
+        LspOperation::Diagnostics,
+        &json!({"kind": "full", "items": [
+            {"range": {"start": {"line": 0, "character": 0}, "end": {"line": 0, "character": 1}}, "message": "plain note"}
+        ]}),
+        &workdir(),
+        "file:///tmp/fusion-code-lsp-test-ws/src/main.rs",
+        &Position { line: 0, character: 0 },
+        PositionEncoding::Utf8,
+    );
+    assert!(out.contains("issue: plain note (line 1, col 1)"), "got: {out}");
+}
+
+#[test]
+fn diagnostics_utf16_positions_are_converted_for_display() {
+    // Server uses UTF-16; the diagnostic sits after a CJK character, so the
+    // wire column (2) must be shown as the 1-based code-point column (3).
+    let dir = std::env::temp_dir().join(format!("fc-lsp-diag-utf16-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let file = dir.join("main.rs");
+    std::fs::write(&file, "日本語text\n").unwrap();
+    let uri = path_to_file_uri(&file);
+    let out = format_result(
+        LspOperation::Diagnostics,
+        &json!({"kind": "full", "items": [
+            {"range": {"start": {"line": 0, "character": 2}, "end": {"line": 0, "character": 4}}, "severity": 3, "message": "info after 日本語"}
+        ]}),
+        &dir,
+        &uri,
+        &Position { line: 0, character: 0 },
+        PositionEncoding::Utf16,
+    );
+    assert!(out.contains("(line 1, col 3)"), "got: {out}");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn diagnostics_non_report_result_falls_back() {
+    let out = format_result(
+        LspOperation::Diagnostics,
+        &Value::Null,
+        &workdir(),
+        "file:///tmp/fusion-code-lsp-test-ws/src/main.rs",
+        &Position { line: 0, character: 0 },
+        PositionEncoding::Utf8,
+    );
+    assert_eq!(out, "Server returned no diagnostics");
 }
